@@ -15,14 +15,29 @@
 
 use std::ffi::{c_void, OsStr};
 use std::os::windows::ffi::OsStrExt;
+use std::time::{Duration, Instant};
 
 use serde::Serialize;
 use windows::core::{PCWSTR, PWSTR};
+
+use crate::print::{ClearOutcome, JobOutcome};
 use windows::Win32::Graphics::Printing::{
-    ClosePrinter, EndDocPrinter, EndPagePrinter, EnumPrintersW, GetDefaultPrinterW, OpenPrinterW,
-    StartDocPrinterW, StartPagePrinter, WritePrinter, DOC_INFO_1W, PRINTER_ENUM_CONNECTIONS,
-    PRINTER_ENUM_LOCAL, PRINTER_HANDLE, PRINTER_INFO_2W,
+    ClosePrinter, EndDocPrinter, EndPagePrinter, EnumJobsW, EnumPrintersW, GetDefaultPrinterW,
+    GetJobW, GetPrinterW, OpenPrinterW, SetJobW, StartDocPrinterW, StartPagePrinter, WritePrinter,
+    DOC_INFO_1W, JOB_CONTROL_DELETE, JOB_INFO_1W, JOB_STATUS_BLOCKED_DEVQ, JOB_STATUS_COMPLETE,
+    JOB_STATUS_DELETED, JOB_STATUS_DELETING, JOB_STATUS_ERROR, JOB_STATUS_OFFLINE,
+    JOB_STATUS_PAPEROUT, JOB_STATUS_PRINTED, JOB_STATUS_USER_INTERVENTION,
+    PRINTER_ATTRIBUTE_WORK_OFFLINE, PRINTER_ENUM_CONNECTIONS, PRINTER_ENUM_LOCAL, PRINTER_HANDLE,
+    PRINTER_INFO_2W, PRINTER_STATUS_DOOR_OPEN, PRINTER_STATUS_ERROR, PRINTER_STATUS_NOT_AVAILABLE,
+    PRINTER_STATUS_OFFLINE, PRINTER_STATUS_PAPER_JAM, PRINTER_STATUS_PAPER_OUT,
+    PRINTER_STATUS_PAUSED, PRINTER_STATUS_USER_INTERVENTION,
 };
+
+/// How often a watched job is re-read.
+const WATCH_POLL: Duration = Duration::from_millis(300);
+
+/// Enough to cover any counter PC's queue in one read.
+const MAX_JOBS_SCANNED: u32 = 255;
 
 /// One installed Windows printer, as the settings page needs to show it.
 #[derive(Clone, Serialize)]
@@ -220,6 +235,17 @@ pub fn detect_receipt_printer() -> Option<InstalledPrinter> {
 
 /// Pushes raw bytes at a queue in RAW datatype — no driver rendering at all.
 pub fn send_raw(printer: &str, bytes: &[u8], document: &str) -> Result<(), String> {
+    send_raw_job(printer, bytes, document).map(|_| ())
+}
+
+/// `send_raw`, returning the spooler's job id so the caller can watch it.
+///
+/// Success here only means WINDOWS took the bytes: the spooler then hands them
+/// to the port on its own time, and a printer that is off, unplugged, out of
+/// labels or on the wrong USB port fails THERE — after this returned Ok. That
+/// is how a label run reported "sent" while the queue showed "Printing — Error".
+/// `watch_job` closes that gap.
+pub fn send_raw_job(printer: &str, bytes: &[u8], document: &str) -> Result<u32, String> {
     let mut name = wide(printer);
     let mut doc_name = wide(document);
     let mut datatype = wide("RAW");
@@ -252,7 +278,174 @@ pub fn send_raw(printer: &str, bytes: &[u8], document: &str) -> Result<(), Strin
         let _ = EndDocPrinter(handle);
         let _ = ClosePrinter(handle);
 
-        result
+        result.map(|_| job)
+    }
+}
+
+/// Why a JOB is stuck, from its status bits — `None` when nothing is wrong.
+fn job_problem(status: u32) -> Option<&'static str> {
+    if status & JOB_STATUS_OFFLINE != 0 {
+        Some("offline")
+    } else if status & JOB_STATUS_PAPEROUT != 0 {
+        Some("paper_out")
+    } else if status & JOB_STATUS_USER_INTERVENTION != 0 {
+        Some("attention")
+    } else if status & (JOB_STATUS_ERROR | JOB_STATUS_BLOCKED_DEVQ) != 0 {
+        Some("error")
+    } else {
+        None
+    }
+}
+
+/// Why a PRINTER holds every job, from its status and attributes. "Use
+/// printer offline" in particular raises no job error at all — jobs just sit.
+fn printer_problem(status: u32, attributes: u32) -> Option<&'static str> {
+    if attributes & PRINTER_ATTRIBUTE_WORK_OFFLINE != 0
+        || status & (PRINTER_STATUS_OFFLINE | PRINTER_STATUS_NOT_AVAILABLE) != 0
+    {
+        Some("offline")
+    } else if status & PRINTER_STATUS_PAPER_OUT != 0 {
+        Some("paper_out")
+    } else if status & PRINTER_STATUS_PAUSED != 0 {
+        Some("paused")
+    } else if status
+        & (PRINTER_STATUS_PAPER_JAM | PRINTER_STATUS_DOOR_OPEN | PRINTER_STATUS_USER_INTERVENTION)
+        != 0
+    {
+        Some("attention")
+    } else if status & PRINTER_STATUS_ERROR != 0 {
+        Some("error")
+    } else {
+        None
+    }
+}
+
+/// One job's (status, 1-based queue position), or `None` once it has left the
+/// queue — which is what a printed job does.
+unsafe fn job_state(handle: PRINTER_HANDLE, job_id: u32) -> Option<(u32, u32)> {
+    let mut needed: u32 = 0;
+    let _ = GetJobW(handle, job_id, 1, None, &mut needed);
+    if needed == 0 {
+        return None;
+    }
+    let mut buffer = vec![0u8; needed as usize];
+    if !GetJobW(handle, job_id, 1, Some(buffer.as_mut_slice()), &mut needed).as_bool() {
+        return None;
+    }
+    let info = std::ptr::read_unaligned(buffer.as_ptr() as *const JOB_INFO_1W);
+    Some((info.Status, info.Position))
+}
+
+/// The printer's own trouble, if any (level 2: status + attributes).
+unsafe fn printer_state(handle: PRINTER_HANDLE) -> Option<&'static str> {
+    let mut needed: u32 = 0;
+    let _ = GetPrinterW(handle, 2, None, &mut needed);
+    if needed == 0 {
+        return None;
+    }
+    let mut buffer = vec![0u8; needed as usize];
+    GetPrinterW(handle, 2, Some(buffer.as_mut_slice()), &mut needed).ok()?;
+    let info = std::ptr::read_unaligned(buffer.as_ptr() as *const PRINTER_INFO_2W);
+    printer_problem(info.Status, info.Attributes)
+}
+
+/// Watches a spooled job until it leaves the queue, fails, or `timeout` runs
+/// out. A healthy USB label printer clears a few-KB job in about a second, so
+/// the happy path costs that second; a dead port surfaces in a few.
+pub fn watch_job(printer: &str, job_id: u32, timeout: Duration) -> JobOutcome {
+    let mut name = wide(printer);
+    let mut handle = PRINTER_HANDLE::default();
+    let deadline = Instant::now() + timeout;
+
+    unsafe {
+        if OpenPrinterW(PCWSTR(name.as_mut_ptr()), &mut handle, None).is_err() {
+            // We printed through this queue a moment ago; failing to reopen it
+            // says nothing about the job, so report what we know: it went out.
+            return JobOutcome::sent();
+        }
+
+        let outcome = loop {
+            match job_state(handle, job_id) {
+                None => break JobOutcome::printed(),
+                Some((status, position)) => {
+                    if status & (JOB_STATUS_PRINTED | JOB_STATUS_COMPLETE) != 0 {
+                        break JobOutcome::printed();
+                    }
+                    if status & (JOB_STATUS_DELETED | JOB_STATUS_DELETING) != 0 {
+                        break JobOutcome { status: "cancelled", reason: None, jobs_ahead: 0 };
+                    }
+                    if let Some(reason) = job_problem(status) {
+                        break JobOutcome { status: "error", reason: Some(reason), jobs_ahead: 0 };
+                    }
+                    if Instant::now() >= deadline {
+                        // Still waiting: say why when the printer itself is
+                        // the reason (offline / paused), and how many sit ahead.
+                        let reason = printer_state(handle);
+                        break JobOutcome {
+                            status: if reason.is_some() { "error" } else { "queued" },
+                            reason,
+                            jobs_ahead: position.saturating_sub(1),
+                        };
+                    }
+                }
+            }
+            std::thread::sleep(WATCH_POLL);
+        };
+
+        let _ = ClosePrinter(handle);
+        outcome
+    }
+}
+
+/// Deletes the jobs that keep a queue from printing: every job Orcaa itself
+/// sent (its document names start "Orcaa") and any job Windows has flagged as
+/// failed. Another program's healthy job is left alone. A failed job blocks
+/// every job behind it, so one bad sticker run silently swallows the next ones.
+pub fn clear_stuck_jobs(printer: &str) -> Result<ClearOutcome, String> {
+    let mut name = wide(printer);
+    let mut handle = PRINTER_HANDLE::default();
+
+    unsafe {
+        OpenPrinterW(PCWSTR(name.as_mut_ptr()), &mut handle, None)
+            .map_err(|e| format!("can't open the printer \"{printer}\": {e}"))?;
+
+        let mut needed: u32 = 0;
+        let mut returned: u32 = 0;
+        let _ = EnumJobsW(handle, 0, MAX_JOBS_SCANNED, 1, None, &mut needed, &mut returned);
+
+        let mut outcome = ClearOutcome { cleared: 0, refused: 0 };
+        if needed > 0 {
+            let mut buffer = vec![0u8; needed as usize];
+            if let Err(e) = EnumJobsW(
+                handle,
+                0,
+                MAX_JOBS_SCANNED,
+                1,
+                Some(buffer.as_mut_slice()),
+                &mut needed,
+                &mut returned,
+            ) {
+                let _ = ClosePrinter(handle);
+                return Err(format!("can't read the queue of \"{printer}\": {e}"));
+            }
+
+            let first = buffer.as_ptr() as *const JOB_INFO_1W;
+            for index in 0..returned as usize {
+                let info = std::ptr::read_unaligned(first.add(index));
+                let ours = from_wide(info.pDocument.0).starts_with("Orcaa");
+                if !ours && job_problem(info.Status).is_none() {
+                    continue;
+                }
+                if SetJobW(handle, info.JobId, 0, None, JOB_CONTROL_DELETE).as_bool() {
+                    outcome.cleared += 1;
+                } else {
+                    outcome.refused += 1;
+                }
+            }
+        }
+
+        let _ = ClosePrinter(handle);
+        Ok(outcome)
     }
 }
 
@@ -348,5 +541,32 @@ mod tests {
         assert_eq!(roll_width_from("xp-80c"), Some(80));
         assert_eq!(roll_width_from("pos58 printer"), Some(58));
         assert_eq!(roll_width_from("xprinter"), None);
+    }
+
+    #[test]
+    fn a_job_the_port_rejected_reads_as_an_error() {
+        // "Printing — Error" in the Windows queue = PRINTING | ERROR.
+        assert_eq!(job_problem(16 | JOB_STATUS_ERROR), Some("error"));
+        assert_eq!(job_problem(JOB_STATUS_OFFLINE), Some("offline"));
+        assert_eq!(job_problem(JOB_STATUS_PAPEROUT), Some("paper_out"));
+        assert_eq!(job_problem(JOB_STATUS_USER_INTERVENTION), Some("attention"));
+        assert_eq!(job_problem(JOB_STATUS_BLOCKED_DEVQ), Some("error"));
+    }
+
+    #[test]
+    fn a_job_that_is_just_printing_has_no_problem() {
+        assert_eq!(job_problem(0), None);
+        assert_eq!(job_problem(16), None); // PRINTING
+        assert_eq!(job_problem(JOB_STATUS_PRINTED), None);
+    }
+
+    #[test]
+    fn a_printer_set_to_work_offline_holds_jobs_without_any_job_error() {
+        assert_eq!(printer_problem(0, PRINTER_ATTRIBUTE_WORK_OFFLINE), Some("offline"));
+        assert_eq!(printer_problem(PRINTER_STATUS_OFFLINE, 0), Some("offline"));
+        assert_eq!(printer_problem(PRINTER_STATUS_PAPER_OUT, 0), Some("paper_out"));
+        assert_eq!(printer_problem(PRINTER_STATUS_PAUSED, 0), Some("paused"));
+        assert_eq!(printer_problem(PRINTER_STATUS_DOOR_OPEN, 0), Some("attention"));
+        assert_eq!(printer_problem(0, 0), None);
     }
 }

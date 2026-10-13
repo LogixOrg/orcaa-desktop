@@ -299,6 +299,41 @@ pub(crate) fn encode_receipt(ops: &[ReceiptOp], config: &PrinterConfig) -> Resul
 // Transport
 // ---------------------------------------------------------------------------
 
+/// How far a printed job got, as far as the shell can tell. Lives here, not in
+/// the Windows-only spooler, so every platform returns the same shape.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct JobOutcome {
+    /// `printed` — the Windows queue handed it to the device and let it go.
+    /// `queued`  — still waiting when the shell stopped watching (a slow
+    ///             printer, or stuck behind jobs that failed before it).
+    /// `error`   — Windows flagged the job or the printer (see `reason`).
+    /// `cancelled` — someone deleted it from the queue.
+    /// `sent`    — no queue to watch (network / serial): the bytes went out.
+    pub status: &'static str,
+    /// For `error`: `offline` · `paper_out` · `paused` · `attention` · `error`.
+    pub reason: Option<&'static str>,
+    /// Jobs ahead of ours when the shell stopped watching.
+    pub jobs_ahead: u32,
+}
+
+impl JobOutcome {
+    pub fn sent() -> Self {
+        Self { status: "sent", reason: None, jobs_ahead: 0 }
+    }
+
+    pub fn printed() -> Self {
+        Self { status: "printed", reason: None, jobs_ahead: 0 }
+    }
+}
+
+/// What clearing a print queue achieved.
+#[derive(Clone, Debug, Serialize)]
+pub struct ClearOutcome {
+    pub cleared: u32,
+    /// Jobs Windows refused to delete (another user's job).
+    pub refused: u32,
+}
+
 /// One wire, three transports — shared by receipts (ESC/POS) and labels
 /// (TSPL): the transport neither knows nor cares which byte protocol rides it.
 pub fn send_bytes(

@@ -15,12 +15,14 @@
 //!
 //! Like receipts, the page sends semantic ops and this module owns the bytes.
 
+use std::time::Duration;
+
 use base64::Engine;
 use serde::{Deserialize, Serialize};
 use tauri::AppHandle;
 use tauri_plugin_store::StoreExt;
 
-use crate::print::send_bytes;
+use crate::print::{send_bytes, ClearOutcome, JobOutcome};
 use crate::STORE_FILE;
 
 const STORE_KEY_LABEL_PRINTER: &str = "pos_label_printer";
@@ -344,7 +346,27 @@ fn encode_job(job: &LabelJob, config: &LabelPrinterConfig) -> Result<Vec<u8>, St
 // Commands
 // ---------------------------------------------------------------------------
 
-async fn print_jobs(app: AppHandle, jobs: Vec<LabelJob>) -> Result<(), String> {
+/// How long a label run is watched in the Windows queue. A healthy USB label
+/// printer clears a few-KB job in about a second; a dead port or an empty roll
+/// shows up within a few. Past this the run is reported as still queued.
+const WATCH_TIMEOUT: Duration = Duration::from_secs(8);
+
+/// Sends a TSPL stream and, on a Windows queue, watches the job long enough to
+/// know whether it really printed. Without the watch a printer that is off,
+/// unplugged, out of labels or on the wrong USB port reported "sent" while the
+/// queue said "Printing — Error" (2026-10-13, a shop's barcode printer).
+fn send_and_watch(config: &LabelPrinterConfig, bytes: &[u8], document: &str) -> Result<JobOutcome, String> {
+    #[cfg(windows)]
+    if config.interface == "printer" {
+        let job = crate::spooler::send_raw_job(&config.address, bytes, document)?;
+        return Ok(crate::spooler::watch_job(&config.address, job, WATCH_TIMEOUT));
+    }
+
+    send_bytes(&config.interface, &config.address, config.baud, bytes, document)?;
+    Ok(JobOutcome::sent())
+}
+
+async fn print_jobs(app: AppHandle, jobs: Vec<LabelJob>) -> Result<JobOutcome, String> {
     let config = load_config(&app).ok_or("no label printer configured")?;
     config.validate()?;
 
@@ -365,29 +387,22 @@ async fn print_jobs(app: AppHandle, jobs: Vec<LabelJob>) -> Result<(), String> {
         bytes.extend(encode_job(job, &config)?);
     }
 
-    tauri::async_runtime::spawn_blocking(move || {
-        send_bytes(
-            &config.interface,
-            &config.address,
-            config.baud,
-            &bytes,
-            "Orcaa labels",
-        )
-    })
-    .await
-    .map_err(|e| format!("label print task failed: {e}"))?
+    tauri::async_runtime::spawn_blocking(move || send_and_watch(&config, &bytes, "Orcaa labels"))
+        .await
+        .map_err(|e| format!("label print task failed: {e}"))?
 }
 
-/// Prints label jobs built by the page (see the POS labels dialog).
+/// Prints label jobs built by the page (see the POS labels dialog), and says
+/// how far they got — `printed`, `queued` or `error` with the reason.
 #[tauri::command]
-pub async fn shell_label_print(app: AppHandle, jobs: Vec<LabelJob>) -> Result<(), String> {
+pub async fn shell_label_print(app: AppHandle, jobs: Vec<LabelJob>) -> Result<JobOutcome, String> {
     print_jobs(app, jobs).await
 }
 
 /// One sticker that proves the stock geometry and the scanner in one pass:
 /// a frame-corner text, an EAN-13, and the digits — if this scans, sales scan.
 #[tauri::command]
-pub async fn shell_label_test_print(app: AppHandle) -> Result<(), String> {
+pub async fn shell_label_test_print(app: AppHandle) -> Result<JobOutcome, String> {
     let config = load_config(&app).ok_or("no label printer configured")?;
     let dots_per_mm = config.dpmm as u32;
     let width = (config.width_mm as u32) * dots_per_mm;
@@ -451,6 +466,29 @@ pub async fn shell_label_calibrate(app: AppHandle) -> Result<(), String> {
     })
     .await
     .map_err(|e| format!("calibration task failed: {e}"))?
+}
+
+/// Clears the label printer's Windows queue: every job Orcaa sent and any job
+/// Windows marked as failed. One failed job blocks every job behind it, so
+/// after fixing the printer this is what lets the next run through.
+#[tauri::command]
+pub async fn shell_label_clear_queue(app: AppHandle) -> Result<ClearOutcome, String> {
+    let config = load_config(&app).ok_or("no label printer configured")?;
+    if config.interface != "printer" {
+        return Err("this label printer is not on a Windows print queue".into());
+    }
+
+    #[cfg(windows)]
+    {
+        tauri::async_runtime::spawn_blocking(move || crate::spooler::clear_stuck_jobs(&config.address))
+            .await
+            .map_err(|e| format!("clear queue task failed: {e}"))?
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = config;
+        Err("print queues are Windows-only".into())
+    }
 }
 
 #[tauri::command]

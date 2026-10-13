@@ -9,6 +9,11 @@ The release workflow's `manifest` job reads the `## <version>` section verbatim;
 no entry → users see the generic "Improvements and fixes." line and CI emits a
 warning. Adding the entry is part of the version-bump checklist in the README.
 
+## 1.4.7
+
+- Barcode labels that don't print now say why — printer off, unplugged, out of labels, or stuck in the Windows queue — instead of quietly reporting success.
+- Clear stuck print jobs from inside Orcaa with one click, then print again.
+
 ## 1.4.6
 
 - Stronger account protection: Orcaa can now recognise this computer to keep blocked accounts out.
