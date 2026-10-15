@@ -195,7 +195,7 @@ pub fn shell_notify(app: AppHandle, payload: NotifyPayload) -> bool {
     let strings = app
         .try_state::<Strings>()
         .map(|s| (*s).clone())
-        .unwrap_or_else(|| Strings::detect("Orcaa".to_string()));
+        .unwrap_or_else(|| Strings::detect("ORCAA".to_string()));
 
     #[cfg(windows)]
     {

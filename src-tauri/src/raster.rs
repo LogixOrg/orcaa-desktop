@@ -185,7 +185,7 @@ pub async fn shell_print_raster(
             &config.address,
             config.baud,
             &bytes,
-            "Orcaa receipt",
+            "ORCAA receipt",
         )
     })
     .await

@@ -129,7 +129,7 @@ async fn print_ticket(
             &config.address,
             config.baud,
             &bytes,
-            "Orcaa kitchen ticket",
+            "ORCAA kitchen ticket",
         )
     })
     .await
@@ -159,7 +159,7 @@ pub async fn shell_kitchen_test_print(app: AppHandle, station_id: String) -> Res
     let station = normalize_station(&station_id)?;
     let ops = vec![
         ReceiptOp::Text {
-            value: "Orcaa".into(),
+            value: "ORCAA".into(),
             align: Some("center".into()),
             bold: true,
             big: true,

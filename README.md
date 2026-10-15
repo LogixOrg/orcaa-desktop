@@ -1,13 +1,13 @@
-# Orcaa Desktop
+# ORCAA Desktop
 
-Tauri 2.x desktop wrapper for the [Orcaa](https://orcaa.cloud) PWA. One Rust
+Tauri 2.x desktop wrapper for the [ORCAA](https://orcaa.cloud) PWA. One Rust
 source tree, one app, builds for Windows + macOS + Linux.
 
-| App     | productName | Identifier                     | Initial URL (fresh install) |
-| ------- | ----------- | ------------------------------ | --------------------------- |
-| Orcaa   | `Orcaa`     | `cloud.orcaa.business.desktop` | `https://auth.orcaa.cloud`  |
+| App   | productName | Identifier                     | Initial URL (fresh install) |
+| ----- | ----------- | ------------------------------ | --------------------------- |
+| ORCAA | `ORCAA`     | `cloud.orcaa.business.desktop` | `https://auth.orcaa.cloud`  |
 
-**One app serves every audience.** There used to be a second "Orcaa Admin" build
+**One app serves every audience.** There used to be a second "ORCAA Admin" build
 pointed at `admin.orcaa.cloud`; it compiled from this same crate and rendered the
 same window, so it bought nothing but a second icon, release channel and updater
 manifest. A platform admin now signs in through this app like anyone else — auth
@@ -19,12 +19,12 @@ The wrapper loads the live hosted PWA — no SPA bundling. App updates ship via 
 
 **Platform status:**
 
-| Platform | Status                                                                                        | Installer formats           |
-| -------- | --------------------------------------------------------------------------------------------- | --------------------------- |
-| Windows 10 1809+ / 11 (x64) | ✅ CI release flow (`windows-latest`)                                       | `.msi`, `.exe` (NSIS)       |
-| **Windows 7 SP1** (x64 + x86) | ✅ CI release flow — separate legacy lane, see "Windows 7 build" below     | `*-win7-setup.exe` (NSIS, WebView2 109 bundled) |
-| macOS    | ✅ CI release flow (`macos-latest`, universal Intel + Apple Silicon) — no Mac hardware needed | `.dmg`                      |
-| Linux    | ✅ CI release flow (`ubuntu-22.04`, x86_64)                                                   | `.deb`, `.rpm`, `.AppImage` |
+| Platform                      | Status                                                                                        | Installer formats                               |
+| ----------------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Windows 10 1809+ / 11 (x64)   | ✅ CI release flow (`windows-latest`)                                                         | `.msi`, `.exe` (NSIS)                           |
+| **Windows 7 SP1** (x64 + x86) | ✅ CI release flow — separate legacy lane, see "Windows 7 build" below                        | `*-win7-setup.exe` (NSIS, WebView2 109 bundled) |
+| macOS                         | ✅ CI release flow (`macos-latest`, universal Intel + Apple Silicon) — no Mac hardware needed | `.dmg`                                          |
+| Linux                         | ✅ CI release flow (`ubuntu-22.04`, x86_64)                                                   | `.deb`, `.rpm`, `.AppImage`                     |
 
 All of them build from the same tag push — one workflow, one GitHub release.
 
@@ -40,7 +40,7 @@ All of them build from the same tag push — one workflow, one GitHub release.
   `EventSetInformation`, which Windows 7 SP1 gained with **KB2882822** (the import audit prints this as a
   warning on every build). Trade-offs, stated
   plainly to users on the downloads page: Chromium 109 receives **no further security updates**, the
-  installer is ~150 MB larger, and Windows 7 has no toast centre — notifications show inside Orcaa and flash
+  installer is ~150 MB larger, and Windows 7 has no toast centre — notifications show inside ORCAA and flash
   the taskbar button instead. Everything else (printing, cash drawer, badge, kiosk, deep links, updater) is
   identical.
 - **macOS 10.15+** (universal), **Linux** x86_64 with glibc 2.35+ (Ubuntu 22.04+).
@@ -66,7 +66,7 @@ The PWA-side glue (the `isTauri()` helper, the native-notification bridge, the s
 
 ## How the multi-tenant flow works
 
-Orcaa Business is multi-tenant — every customer lives on their own subdomain (e.g. `mygym.orcaa.cloud`). The wrapper handles this:
+ORCAA Business is multi-tenant — every customer lives on their own subdomain (e.g. `mygym.orcaa.cloud`). The wrapper handles this:
 
 1. **First launch** → loads `https://auth.orcaa.cloud`. User logs in / registers / picks their domain. The PWA redirects them to their tenant subdomain.
 2. **Subsequent launches** → loads the last URL the user was on (persisted in `orcaa-desktop.json` in the app data dir). If session is still valid, they land back on their tenant. If expired, the PWA redirects them to `auth.orcaa.cloud` automatically.
@@ -85,7 +85,7 @@ Closing the window (`X` button) **does NOT quit the app** — it minimizes to th
 | ------------------------------------------------------------ | -------------------------------------------------------------------------------- |
 | Click `X` (close window)                                     | Window hides; tray icon stays; WebSocket stays connected                         |
 | Left-click tray icon                                         | Re-opens / focuses the window                                                    |
-| Right-click tray icon → "Open Orcaa"                         | Same as above                                                                    |
+| Right-click tray icon → "Open ORCAA"                         | Same as above                                                                    |
 | Right-click tray icon → "Check for Updates…"                 | Manual update check, always reports back (found / up to date / failed)           |
 | Right-click tray icon → "Quit"                               | Persists session, then truly exits                                               |
 | Launching the app a second time while one is already running | Focuses the existing window (single-instance via `tauri-plugin-single-instance`) |
@@ -130,7 +130,7 @@ crafted value could steer the webview off the tenant domain.
 
 **The browser only ever opens on a click.** The welcome page's button fires the `signin_start` command from
 a `click` handler — it is not a link, and there is no anchor anywhere on the page. This used to be an
-`?action=signin` URL that `on_navigation` watched for, which meant *any* navigation producing that URL
+`?action=signin` URL that `on_navigation` watched for, which meant _any_ navigation producing that URL
 opened a browser window; landing on the page after a sign-out or a cold launch could hijack the browser
 with nobody having pressed anything. An `invoke` cannot be reached by navigation, so the class of bug is
 gone rather than patched.
@@ -161,7 +161,7 @@ no second scheme.
 
 **The scheme is declared in `tauri.business.conf.json`, never in the shared base config.** Only one
 desktop app ships, so only `orcaa` is ever registered. If a second build is ever added, give it a
-*distinct* scheme: Windows hands a scheme to whichever installer ran last, so two apps sharing one
+_distinct_ scheme: Windows hands a scheme to whichever installer ran last, so two apps sharing one
 means a callback can be delivered to the app with no pending sign-in, which silently drops it and
 leaves the other waiting on the holding page forever.
 
@@ -173,24 +173,24 @@ Wiring lives in [`src-tauri/src/lib.rs`](src-tauri/src/lib.rs); the pages the sh
 [`src-tauri/src/shell_page.rs`](src-tauri/src/shell_page.rs) and the update flow is in
 [`src-tauri/src/updater.rs`](src-tauri/src/updater.rs).
 
-| Concern                | Behaviour                                                                                                                                                                                                                                                               |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Launch**             | The window is visible from the first frame, showing a branded boot page served from `orcaa-shell://`. That page probes the tenant host and hands off to it. It replaces a hidden-until-first-paint window with a 12 s timeout, which showed nothing at all — sometimes for the whole twelve seconds — on a slow or dead network. |
-| **Offline**            | When the probe fails the same document becomes a **"Can't reach Orcaa — Retry"** surface, so an unreachable backend never falls through to WebView2's own error page. It re-probes automatically on the browser `online` event.                                          |
-| **Window geometry**    | Size / position / maximized / fullscreen restore across launches (`tauri-plugin-window-state`). Visibility is deliberately excluded from the flags — restoring "hidden" would make a launch appear to do nothing.                                                       |
-| **Staying on screen**  | `clamp_window_to_work_area` pulls the window fully inside the _work area_ of whichever monitor its centre sits on, after restore and again on `ScaleFactorChanged`. **This is load-bearing:** the window-state plugin restores a saved position whenever the saved rect merely _intersects_ a monitor, so a window dragged until its title bar sat above the top edge came back exactly like that — caption buttons sliced in half, no title bar left to grab. |
-| **Session continuity** | The current URL + geometry are saved on every exit path — close button, tray Quit, and the updater's pre-exit hook.                                                                                                                                                     |
-| **External links**     | Any navigation off `*.orcaa.cloud` / `*.orcaa.test` is handed to the system browser — but only once the app itself is on screen, so a boot-time redirect can't open a browser on its own.                                                                               |
+| Concern                | Behaviour                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Launch**             | The window is visible from the first frame, showing a branded boot page served from `orcaa-shell://`. That page probes the tenant host and hands off to it. It replaces a hidden-until-first-paint window with a 12 s timeout, which showed nothing at all — sometimes for the whole twelve seconds — on a slow or dead network.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| **Offline**            | When the probe fails the same document becomes a **"Can't reach ORCAA — Retry"** surface, so an unreachable backend never falls through to WebView2's own error page. It re-probes automatically on the browser `online` event.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| **Window geometry**    | Size / position / maximized / fullscreen restore across launches (`tauri-plugin-window-state`). Visibility is deliberately excluded from the flags — restoring "hidden" would make a launch appear to do nothing.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| **Staying on screen**  | `clamp_window_to_work_area` pulls the window fully inside the _work area_ of whichever monitor its centre sits on, after restore and again on `ScaleFactorChanged`. **This is load-bearing:** the window-state plugin restores a saved position whenever the saved rect merely _intersects_ a monitor, so a window dragged until its title bar sat above the top edge came back exactly like that — caption buttons sliced in half, no title bar left to grab.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| **Session continuity** | The current URL + geometry are saved on every exit path — close button, tray Quit, and the updater's pre-exit hook.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| **External links**     | Any navigation off `*.orcaa.cloud` / `*.orcaa.test` is handed to the system browser — but only once the app itself is on screen, so a boot-time redirect can't open a browser on its own.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | **Keyboard**           | <kbd>Ctrl</kbd>+<kbd>±</kbd>/<kbd>0</kbd> and <kbd>Ctrl</kbd>+wheel are **swallowed** — the webview is pinned at 100% zoom (the UI is designed for it; the app's font-scale preference is the sanctioned knob), and `reset_zoom` re-asserts 1.0 after every navigation so a host-level zoom from before the lock can't survive an upgrade. <kbd>Ctrl</kbd>+<kbd>R</kbd>/<kbd>F5</kbd> refresh — which asks the app first via a cancelable `orcaa:refresh` event (`useDesktopRefreshBridge` re-pulls active queries, matching the app's "never reload, re-pull data" rule) and only reloads the webview if nothing cancels it; <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> always hard-reloads. <kbd>Alt</kbd>+<kbd>←</kbd>/<kbd>→</kbd> history (not mirrored for Arabic — Windows doesn't), <kbd>F11</kbd> fullscreen, <kbd>Ctrl</kbd>+<kbd>Q</kbd> quit. Bound by an injection script that claims **only** modified keys — the app owns bare keys, including its own <kbd>/</kbd> search. |
-| **Context menu**       | **The app owns this** — `useGlobalContextMenu` already draws its own right-click menu and deliberately leaves the native one on editable fields for paste/spellcheck. The injected script must NOT bind `contextmenu`: it is injected at document-start, so calling `preventDefault()` makes the app's own handler see `defaultPrevented` and bail, leaving the page with **no** menu. The shell's own pages suppress it locally instead. Guarded by a test. |
-| **Notifications**      | Toasts are drawn by the shell (`shell_notify`), not the notification plugin, so clicking one **raises the window and navigates** to the page it was about. An incoming voice call is drawn as `Scenario::IncomingCall` — pre-expanded, persistent, looping the system ringtone, with Answer / Decline. The `url` is validated against the app's hosts in Rust before anything is navigated. |
-| **Audio**              | `--autoplay-policy=no-user-gesture-required`. Chromium drops audio no user gesture asked for, which is exactly the case for a notification sound arriving while the app sits in the tray — the toast would land in silence. Note this arg **replaces** wry's defaults, so they are repeated alongside it. |
-| **Downloads**          | The download itself is left to WebView2; only the ending is ours — a toast naming the file, with a **Show in folder** button (`opener().reveal_item_in_dir`). Every export in the app is a blob plus a synthetic `<a download>`, so without this the user is left hunting in Downloads behind Edge's flyout. |
-| **Start with Windows** | Opt-in, off by default, toggled from the tray (`tauri-plugin-autostart`, launched `--hidden` so a boot lands in the tray rather than throwing a window at whoever is signing in). The checkbox re-reads the real state after every toggle — a blocked registry write must not leave the menu claiming something untrue. |
-| **File drag-and-drop** | `disable_drag_drop_handler()` — Tauri's handler is on by default and swallows HTML5 file drops before the page sees them, which silently broke every upload dropzone in the app. The shell listens for no drag events of its own.                                        |
-| **Window title**       | Tracks the loaded page's `document.title`, falling back to the product name.                                                                                                                                                                                            |
-| **Native strings**     | Tray, boot/offline pages, the update window and the tray hint are localized EN/AR from the OS display language ([`src-tauri/src/i18n.rs`](src-tauri/src/i18n.rs)). The tray is drawn before any page loads, so the webview's locale isn't available yet — the OS is the only signal that early. |
-| **Diagnostics**        | Startup, update checks and failures are logged to the OS log dir via `tauri-plugin-log`.                                                                                                                                                                                |
+| **Context menu**       | **The app owns this** — `useGlobalContextMenu` already draws its own right-click menu and deliberately leaves the native one on editable fields for paste/spellcheck. The injected script must NOT bind `contextmenu`: it is injected at document-start, so calling `preventDefault()` makes the app's own handler see `defaultPrevented` and bail, leaving the page with **no** menu. The shell's own pages suppress it locally instead. Guarded by a test.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| **Notifications**      | Toasts are drawn by the shell (`shell_notify`), not the notification plugin, so clicking one **raises the window and navigates** to the page it was about. An incoming voice call is drawn as `Scenario::IncomingCall` — pre-expanded, persistent, looping the system ringtone, with Answer / Decline. The `url` is validated against the app's hosts in Rust before anything is navigated.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| **Audio**              | `--autoplay-policy=no-user-gesture-required`. Chromium drops audio no user gesture asked for, which is exactly the case for a notification sound arriving while the app sits in the tray — the toast would land in silence. Note this arg **replaces** wry's defaults, so they are repeated alongside it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| **Downloads**          | The download itself is left to WebView2; only the ending is ours — a toast naming the file, with a **Show in folder** button (`opener().reveal_item_in_dir`). Every export in the app is a blob plus a synthetic `<a download>`, so without this the user is left hunting in Downloads behind Edge's flyout.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| **Start with Windows** | Opt-in, off by default, toggled from the tray (`tauri-plugin-autostart`, launched `--hidden` so a boot lands in the tray rather than throwing a window at whoever is signing in). The checkbox re-reads the real state after every toggle — a blocked registry write must not leave the menu claiming something untrue.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| **File drag-and-drop** | `disable_drag_drop_handler()` — Tauri's handler is on by default and swallows HTML5 file drops before the page sees them, which silently broke every upload dropzone in the app. The shell listens for no drag events of its own.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| **Window title**       | Tracks the loaded page's `document.title`, falling back to the product name.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| **Native strings**     | Tray, boot/offline pages, the update window and the tray hint are localized EN/AR from the OS display language ([`src-tauri/src/i18n.rs`](src-tauri/src/i18n.rs)). The tray is drawn before any page loads, so the webview's locale isn't available yet — the OS is the only signal that early.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| **Diagnostics**        | Startup, update checks and failures are logged to the OS log dir via `tauri-plugin-log`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 ### Commands and the app ACL
 
@@ -203,7 +203,7 @@ titlebar (`shell_window_control`, `shell_window_state`), the badge (`shell_badge
 (`update_install`, `update_snooze`, `update_skip`).
 
 ⚠️ **`src-tauri/permissions/shell.toml` existing is what declares an app ACL manifest.** Tauri gates IPC
-from a remote origin always, but from *local* pages only once that manifest exists. So the moment one
+from a remote origin always, but from _local_ pages only once that manifest exists. So the moment one
 command is listed there, **every** command must be — including the ones the update window calls from a page
 the shell itself served. A missing entry is a silent runtime rejection at the moment the button is pressed,
 not a build error.
@@ -223,7 +223,7 @@ Push-when-truly-quit (after user picks Quit in tray) is a v2 concern — require
 **Windows 7 build:** there is no toast centre and no `combase.dll`, so neither `tauri-winrt-notification`
 nor `tauri-plugin-notification` is compiled in (see "Windows 7 build"). `shell_notify` instead flashes the
 taskbar button (`FlashWindowEx`; an incoming call also brings a tray-hidden window back minimised so there
-is a button to flash) and returns `false`. The PWA dispatches its in-app banner and chime *before* asking
+is a button to flash) and returns `false`. The PWA dispatches its in-app banner and chime _before_ asking
 the shell, so nothing is lost — and `isLegacyShell()` (`shared/utils/isTauri.ts`, reading the
 `window.__ORCAA_SHELL__` global the injected script sets) stops it from falling through to the absent
 plugin. A one-time in-app notice explains this to the user after their first sign-in on that build.
@@ -272,6 +272,7 @@ where the plugin deliberately skips setting the app ID.
 ## Branded titlebar (custom window chrome)
 
 The desktop shell drops the stock OS window frame, and **the frontend web app owns and renders the topbar** with integrated window controls:
+
 - **Frontend Topbar** — `AppTopbar` renders `<WindowControls />` (`shared/components/layout/WindowControls`) and sets `data-tauri-drag-region` on the topbar row.
 - **Desktop IPC Bridge** — `shell_window_control` handles minimize, toggle-maximize, and close (which hides to tray). `shell_window_state` reports maximize and fullscreen status.
 
@@ -321,7 +322,7 @@ All five commands are grouped under the `allow-shell-pos` app permission (remote
 - **Tray quick actions** — a primary jump + Dashboard. The primary jump follows the origin on
   screen: Point of Sale on a tenant, Today on `admin.*` (`sync_primary_nav_item` relabels it on
   every page load, so it never promises a page the current host doesn't serve). Both only swap the
-  *path* on the origin the webview already sits on (`open_app_path`), so the tray can never steer
+  _path_ on the origin the webview already sits on (`open_app_path`), so the tray can never steer
   the app to another host; before sign-in they simply raise the window.
 
 ---
@@ -378,12 +379,12 @@ Output (Windows):
 
 ```
 src-tauri/target/release/bundle/
-  msi/   Orcaa_1.0.0_x64_en-US.msi
-  nsis/  Orcaa_1.0.0_x64-setup.exe
-         Orcaa_1.0.0_x64-setup.nsis.zip   (updater payload)
+  msi/   ORCAA_1.0.0_x64_en-US.msi
+  nsis/  ORCAA_1.0.0_x64-setup.exe
+         ORCAA_1.0.0_x64-setup.nsis.zip   (updater payload)
 ```
 
-Output (macOS): `dmg/Orcaa_1.0.0_aarch64.dmg`, `macos/Orcaa.app(.tar.gz)`.
+Output (macOS): `dmg/ORCAA_1.0.0_aarch64.dmg`, `macos/ORCAA.app(.tar.gz)`.
 
 ---
 
@@ -462,7 +463,7 @@ The workflow then:
 7. A final `manifest` job reads every `*.sig` on the release and composes ONE `latest.json` covering `windows-x86_64`, `darwin-aarch64`, `darwin-x86_64` and `linux-x86_64` — the auto-updater on every OS polls this single file
 
 8. A `build-win7` job (x64, then x86) builds the Windows 7 lane described below, audits the exe's imports,
-   and uploads `Orcaa_<v>_x64-win7-setup.exe` / `Orcaa_<v>_x86-win7-setup.exe` (+ `.sig`) plus the stable
+   and uploads `ORCAA_<v>_x64-win7-setup.exe` / `ORCAA_<v>_x86-win7-setup.exe` (+ `.sig`) plus the stable
    names `orcaa-desktop-win7.exe` / `orcaa-desktop-win7-x86.exe`
 9. The `manifest` job runs twice: `latest.json` for everyone else, and `latest-win7.json`
    (`windows-x86_64` + `windows-i686`) that only the Win7 build polls — so a Windows 7 station is never
@@ -477,11 +478,11 @@ Build time: ~5–10 min with caches, ~15–20 min cold. GitHub Actions is free f
 Windows 7 machines are still common at counters in Egypt and the Gulf, so a build that runs there is worth
 its cost — but three facts about the platform force every choice below. Nothing here is optional.
 
-| Fact | Consequence in this repo |
-| ---- | ------------------------ |
-| **Rust ≥ 1.78 binaries need Windows 10.** The only supported route is the tier-3 target `x86_64-win7-windows-msvc` / `i686-win7-windows-msvc`, which ships no prebuilt std. | The lane builds on a **pinned nightly** with `-Zbuild-std=std,panic_abort` (`CARGO_UNSTABLE_BUILD_STD` in the workflow; deliberately *not* in `.cargo/config.toml`, so stable builds stay untouched). Same crate, same `Cargo.lock`. |
-| **Windows 7 has no `combase.dll` (WinRT).** An exe that statically imports it fails to *load*. | `Cargo.toml` selects `tauri-plugin-notification` / `tauri-winrt-notification` only for `cfg(not(target_vendor = "win7"))`; `build.rs` turns those triples into the `legacy_win7` cfg the source branches on; `.cargo/config.toml` adds `--cfg windows_slim_errors` (drops `windows-result`'s `RoOriginateErrorW`) and a static CRT. `cargo clippy --features win7` previews the same cfg on stable — CI runs it. |
-| **`ctor` 0.8.0 (via tauri-utils) only knows Windows as `target_vendor = "pc"`** and hard-errors on the win7 triples, whose vendor is `win7`. | [`src-tauri/patches/ctor`](src-tauri/patches/ctor/PATCH-NOTES.md) is the crates.io 0.8.0 release with that one cfg widened, wired through `[patch.crates-io]`. It resolves to the same version, so every other platform compiles identical code. (ctor 1.0.x upstream already gates on `target_os = "windows"`; drop the patch when tauri-utils moves to it.) |
+| Fact                                                                                                                                                                                                 | Consequence in this repo                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Rust ≥ 1.78 binaries need Windows 10.** The only supported route is the tier-3 target `x86_64-win7-windows-msvc` / `i686-win7-windows-msvc`, which ships no prebuilt std.                          | The lane builds on a **pinned nightly** with `-Zbuild-std=std,panic_abort` (`CARGO_UNSTABLE_BUILD_STD` in the workflow; deliberately _not_ in `.cargo/config.toml`, so stable builds stay untouched). Same crate, same `Cargo.lock`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| **Windows 7 has no `combase.dll` (WinRT).** An exe that statically imports it fails to _load_.                                                                                                       | `Cargo.toml` selects `tauri-plugin-notification` / `tauri-winrt-notification` only for `cfg(not(target_vendor = "win7"))`; `build.rs` turns those triples into the `legacy_win7` cfg the source branches on; `.cargo/config.toml` adds `--cfg windows_slim_errors` (drops `windows-result`'s `RoOriginateErrorW`) and a static CRT. `cargo clippy --features win7` previews the same cfg on stable — CI runs it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| **`ctor` 0.8.0 (via tauri-utils) only knows Windows as `target_vendor = "pc"`** and hard-errors on the win7 triples, whose vendor is `win7`.                                                         | [`src-tauri/patches/ctor`](src-tauri/patches/ctor/PATCH-NOTES.md) is the crates.io 0.8.0 release with that one cfg widened, wired through `[patch.crates-io]`. It resolves to the same version, so every other platform compiles identical code. (ctor 1.0.x upstream already gates on `target_os = "windows"`; drop the patch when tauri-utils moves to it.)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | **WebView2 on Windows 7 stops at 109.0.1518.140** and the evergreen bootstrapper is unreliable there (TLS 1.2 often off; it may fetch 110+). Microsoft's download page only offers current versions. | The one official, still-served copy of 109 is the **"Microsoft Edge-WebView2 Runtime Version 109 Update"** package on the Microsoft Update Catalog (the Evergreen Standalone Installer, Microsoft-signed, on the windowsupdate.com CDN). URL + SHA-256 per architecture are pinned in [`src-tauri/webview2-runtime.lock`](src-tauri/webview2-runtime.lock); the workflow downloads it, refuses it unless the hash matches **and** `Get-AuthenticodeSignature` says Microsoft Corporation, and the `tauri.win7-{x64,x86}.conf.json` overlays ship it as a bundle resource (`webviewInstallMode: skip`). [`src-tauri/windows/win7-webview2.nsh`](src-tauri/windows/win7-webview2.nsh) is an NSIS `NSIS_HOOK_POSTINSTALL` that follows Microsoft's documented offline workflow: read the `pv` registry value, run the installer with `/silent /install` only when no runtime exists, then delete the 140 MB file. No manual asset upload anywhere. |
 
 Then [`scripts/audit-win7-imports.ps1`](scripts/audit-win7-imports.ps1) runs `dumpbin /IMPORTS` on the
@@ -537,10 +538,10 @@ Go to **Actions** tab → **Build & Release Desktop** → **Run workflow**. Uses
 
 ### Gatekeeper (current state: unsigned)
 
-Until Apple signing is configured, macOS users see _"Orcaa is damaged and can't be opened"_ or _"unidentified developer"_ on first launch (the quarantine flag on downloaded apps). Two documented user workarounds:
+Until Apple signing is configured, macOS users see _"ORCAA is damaged and can't be opened"_ or _"unidentified developer"_ on first launch (the quarantine flag on downloaded apps). Two documented user workarounds:
 
 - Right-click the app in Applications → **Open** → **Open** (once; remembered afterwards), or
-- `xattr -cr /Applications/Orcaa.app`
+- `xattr -cr /Applications/ORCAA.app`
 
 The landing page's Mac download should link a short "first launch on macOS" note until notarization ships.
 
@@ -585,7 +586,6 @@ Produces:
 - `orcaa.key` — **private**, never commit. Store in 1Password + add to GitHub repo secrets as `TAURI_SIGNING_PRIVATE_KEY`.
 - `orcaa.key.pub` — public. Paste the base64 string into [`src-tauri/tauri.conf.json`](src-tauri/tauri.conf.json) → `plugins.updater.pubkey`.
 
-
 ### Update endpoint
 
 Set in [`src-tauri/tauri.conf.json`](src-tauri/tauri.conf.json):
@@ -612,11 +612,11 @@ clamped through the same work-area helper the main window uses, so an app near a
 off one. It shows the version pair, the release notes from the manifest (HTML-escaped), a live progress bar,
 and three choices:
 
-| Choice                | Effect                                                                                        |
-| --------------------- | --------------------------------------------------------------------------------------------- |
+| Choice                | Effect                                                                                                                           |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | **Install now**       | Downloads and installs. The footer is retired rather than greyed out — once bytes are moving, waiting is the only honest option. |
-| **Remind me later**   | Writes `update_snoozed_until` (now + 24 h) to the store. Also what the ✕ and <kbd>Esc</kbd> do. |
-| **Skip this version** | Writes `update_skipped_version`. Suppresses that version only; the next one still prompts.       |
+| **Remind me later**   | Writes `update_snoozed_until` (now + 24 h) to the store. Also what the ✕ and <kbd>Esc</kbd> do.                                  |
+| **Skip this version** | Writes `update_skipped_version`. Suppresses that version only; the next one still prompts.                                       |
 
 It replaced a native `MessageDialogButtons::OkCancelCustom` box that was unbranded and blocking, took its
 own taskbar entry (so it read as a second application rather than part of this one), showed no progress, and
@@ -635,14 +635,14 @@ Windows uses NSIS `passive` mode (`/P /R`) — a progress bar, then the installe
 
 ## Where state lives on the user's machine
 
-| Data                                                                    | Location (Windows)                                                            |
-| ----------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Cookies, localStorage, IndexedDB, service worker cache (the PWA itself) | `%LOCALAPPDATA%\<identifier>\EBWebView\` (WebView2 user data)                 |
-| Last URL, tray-hint-seen flag, update snooze / skipped version (a legacy `zoom_level` from pre-lock versions is deleted at startup) | `%APPDATA%\<identifier>\orcaa-desktop.json` (Tauri store plugin)           |
-| Window size / position / maximized                                      | `%APPDATA%\<identifier>\.window-state.json` (window-state plugin)             |
-| Shell logs (startup, update checks, failures)                           | `%LOCALAPPDATA%\<identifier>\logs\` — ask users for this file when diagnosing |
-| App install (NSIS)                                                      | `%LOCALAPPDATA%\Programs\Orcaa\`                                              |
-| App install (MSI per-machine)                                           | `C:\Program Files\Orcaa\`                                                     |
+| Data                                                                                                                                | Location (Windows)                                                            |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Cookies, localStorage, IndexedDB, service worker cache (the PWA itself)                                                             | `%LOCALAPPDATA%\<identifier>\EBWebView\` (WebView2 user data)                 |
+| Last URL, tray-hint-seen flag, update snooze / skipped version (a legacy `zoom_level` from pre-lock versions is deleted at startup) | `%APPDATA%\<identifier>\orcaa-desktop.json` (Tauri store plugin)              |
+| Window size / position / maximized                                                                                                  | `%APPDATA%\<identifier>\.window-state.json` (window-state plugin)             |
+| Shell logs (startup, update checks, failures)                                                                                       | `%LOCALAPPDATA%\<identifier>\logs\` — ask users for this file when diagnosing |
+| App install (NSIS)                                                                                                                  | `%LOCALAPPDATA%\Programs\ORCAA\`                                              |
+| App install (MSI per-machine)                                                                                                       | `C:\Program Files\ORCAA\`                                                     |
 
 Uninstalling via Apps & Features removes the install dir; WebView2 user data + Tauri store persist unless the user deletes them. Logged-in sessions survive reinstall, matching PWA browser behavior.
 
@@ -652,7 +652,7 @@ Uninstalling via Apps & Features removes the install dir; WebView2 user data + T
 
 Installers ship via **GitHub Releases** at [github.com/LogixOrg/orcaa-desktop/releases](https://github.com/LogixOrg/orcaa-desktop/releases).
 
-The [Orcaa landing site](https://orcaa.cloud) download CTAs link to stable filenames that never change across versions:
+The [ORCAA landing site](https://orcaa.cloud) download CTAs link to stable filenames that never change across versions:
 
 ```
 https://github.com/LogixOrg/orcaa-desktop/releases/latest/download/orcaa-desktop.exe           (Windows 10/11, x64)
@@ -675,7 +675,7 @@ The GitHub Actions workflow uploads stable-name copies of the versioned installe
   Signing (~$10/mo; see "Enable Windows signing" in `release.yml` for the six secrets). Configure the
   Azure account + app registration and SmartScreen warnings disappear with zero workflow changes.
 - **Code signing + notarization (macOS)** — Apple Developer Program ($99/yr). Secrets-only setup, already wired in the workflow (see "Apple signing + notarization" above). Removes Gatekeeper warnings.
-- **Camera / microphone permission** — `wry` registers a WebView2 `PermissionRequested` handler **only** when clipboard access is enabled, and even then only auto-allows clipboard-read (`wry/src/webview2/mod.rs:500`); there is no public API for the rest. Mic and camera therefore fall through to WebView2's own prompt, which Chromium persists per origin — so it should ask once and then remember. **Unverified in a real build**: if voice calls or the QR scanner turn out to re-prompt or fail, the options are `--use-fake-ui-for-media-stream` (auto-grants for *every* origin in the webview — not acceptable) or an upstream `wry` change.
+- **Camera / microphone permission** — `wry` registers a WebView2 `PermissionRequested` handler **only** when clipboard access is enabled, and even then only auto-allows clipboard-read (`wry/src/webview2/mod.rs:500`); there is no public API for the rest. Mic and camera therefore fall through to WebView2's own prompt, which Chromium persists per origin — so it should ask once and then remember. **Unverified in a real build**: if voice calls or the QR scanner turn out to re-prompt or fail, the options are `--use-fake-ui-for-media-stream` (auto-grants for _every_ origin in the webview — not acceptable) or an upstream `wry` change.
 - **Custom user agent** — deliberately _not_ set. `user_agent()` replaces the UA string wholesale, and the tenant subdomains sit behind Cloudflare, where a non-standard UA risks bot challenges. The PWA already identifies the shell via `__TAURI_INTERNALS__`; if the backend needs to know, send a header instead.
 - **Push when truly quit** — current flow needs the app to be running (background tray is fine). For toasts after Quit, integrate Windows Notification Service (WNS) — needs backend push channel beyond Web Push. Mitigated by the first-run autostart offer.
 - **Inline reply on chat toasts** — `tauri-winrt-notification` exposes no text-input API (buttons only); doing this needs hand-built toast XML or an upstream PR. Parked until then.

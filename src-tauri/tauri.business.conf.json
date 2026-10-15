@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Orcaa",
+  "productName": "ORCAA",
   "identifier": "cloud.orcaa.business.desktop",
-  "version": "1.4.7",
+  "version": "1.4.8",
   "bundle": {
     "icon": [
       "icons/business/32x32.png",

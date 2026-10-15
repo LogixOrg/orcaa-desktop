@@ -397,8 +397,8 @@ pub fn watch_job(printer: &str, job_id: u32, timeout: Duration) -> JobOutcome {
     }
 }
 
-/// Deletes the jobs that keep a queue from printing: every job Orcaa itself
-/// sent (its document names start "Orcaa") and any job Windows has flagged as
+/// Deletes the jobs that keep a queue from printing: every job ORCAA itself
+/// sent (its document names start "ORCAA") and any job Windows has flagged as
 /// failed. Another program's healthy job is left alone. A failed job blocks
 /// every job behind it, so one bad sticker run silently swallows the next ones.
 pub fn clear_stuck_jobs(printer: &str) -> Result<ClearOutcome, String> {
@@ -432,7 +432,7 @@ pub fn clear_stuck_jobs(printer: &str) -> Result<ClearOutcome, String> {
             let first = buffer.as_ptr() as *const JOB_INFO_1W;
             for index in 0..returned as usize {
                 let info = std::ptr::read_unaligned(first.add(index));
-                let ours = from_wide(info.pDocument.0).starts_with("Orcaa");
+                let ours = from_wide(info.pDocument.0).starts_with("ORCAA");
                 if !ours && job_problem(info.Status).is_none() {
                     continue;
                 }

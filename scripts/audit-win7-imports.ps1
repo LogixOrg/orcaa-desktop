@@ -5,7 +5,7 @@
 .DESCRIPTION
   A Rust/Tauri exe that imports one symbol Windows 7 lacks fails to LOAD there:
   the user sees "The procedure entry point X could not be located" (or a missing
-  combase.dll) and Orcaa never starts. Nothing in the build tells us; this does.
+  combase.dll) and ORCAA never starts. Nothing in the build tells us; this does.
 
   Runs `dumpbin /IMPORTS` (Visual Studio, located via vswhere), prints the whole
   import table for the log, then fails when:

@@ -45,7 +45,7 @@
       DetailPrint "Installing Microsoft Edge WebView2 Runtime 109 (bundled, offline)..."
       ; `/silent /install` is Microsoft's documented switch set for the
       ; standalone installer. $1 receives the exit code; a non-zero result is
-      ; logged rather than fatal — Orcaa's own boot page explains a missing
+      ; logged rather than fatal — ORCAA's own boot page explains a missing
       ; runtime far better than an aborted installer would.
       ExecWait '"${WEBVIEW2_BUNDLED_INSTALLER}" /silent /install' $1
       ${If} $1 != 0

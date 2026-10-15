@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Orcaa",
+  "productName": "ORCAA",
   "identifier": "cloud.orcaa.business.desktop",
-  "version": "1.4.7",
+  "version": "1.4.8",
   "build": {
     "frontendDist": null,
     "devUrl": null
@@ -24,10 +24,10 @@
     "targets": ["msi", "nsis", "dmg", "app", "appimage", "deb", "rpm"],
     "createUpdaterArtifacts": true,
     "category": "Business",
-    "shortDescription": "Orcaa Desktop",
-    "longDescription": "Orcaa business management platform.",
-    "publisher": "Orcaa",
-    "copyright": "© 2026 Orcaa",
+    "shortDescription": "ORCAA Desktop",
+    "longDescription": "ORCAA business management platform.",
+    "publisher": "ORCAA",
+    "copyright": "© 2026 ORCAA",
     "homepage": "https://orcaa.cloud",
     "windows": {
       "webviewInstallMode": { "type": "downloadBootstrapper" }

@@ -397,7 +397,7 @@ fn send_to_printer(config: &PrinterConfig, bytes: &[u8]) -> Result<(), String> {
         &config.address,
         config.baud,
         bytes,
-        "Orcaa receipt",
+        "ORCAA receipt",
     )
 }
 
@@ -436,7 +436,7 @@ pub async fn shell_pos_test_print(app: AppHandle) -> Result<(), String> {
     let config = load_config(&app).ok_or("no printer configured")?;
     let ops = vec![
         ReceiptOp::Text {
-            value: "Orcaa".into(),
+            value: "ORCAA".into(),
             align: Some("center".into()),
             bold: true,
             big: true,

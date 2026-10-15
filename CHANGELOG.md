@@ -9,41 +9,45 @@ The release workflow's `manifest` job reads the `## <version>` section verbatim;
 no entry → users see the generic "Improvements and fixes." line and CI emits a
 warning. Adding the entry is part of the version-bump checklist in the README.
 
+## 1.4.8
+
+- The app now shows the ORCAA name consistently — window title, tray, installer, Start menu and printed label jobs.
+
 ## 1.4.7
 
 - Barcode labels that don't print now say why — printer off, unplugged, out of labels, or stuck in the Windows queue — instead of quietly reporting success.
-- Clear stuck print jobs from inside Orcaa with one click, then print again.
+- Clear stuck print jobs from inside ORCAA with one click, then print again.
 
 ## 1.4.6
 
-- Stronger account protection: Orcaa can now recognise this computer to keep blocked accounts out.
+- Stronger account protection: ORCAA can now recognise this computer to keep blocked accounts out.
 
 ## 1.4.4
 
 - Restore macOS downloads for Intel and Apple Silicon.
-- Enter payment details and see confirmation inside Orcaa, in Arabic or English.
+- Enter payment details and see confirmation inside ORCAA, in Arabic or English.
 - Resume an unfinished checkout and return safely after bank verification.
 
 ## 1.4.3
 
-- Enter payment details and see confirmation inside Orcaa, in Arabic or English.
+- Enter payment details and see confirmation inside ORCAA, in Arabic or English.
 - Resume an unfinished checkout without creating the purchase again.
-- Return to Orcaa safely after required bank verification.
+- Return to ORCAA safely after required bank verification.
 
 ## 1.4.2
 
-- Orcaa now runs on Windows 7. A dedicated build for Windows 7 SP1 counter PCs
+- ORCAA now runs on Windows 7. A dedicated build for Windows 7 SP1 counter PCs
   (64-bit and 32-bit) with everything the register needs: silent receipt,
   kitchen and label printing, the cash drawer, kiosk mode and automatic
-  updates. Notifications there appear inside Orcaa and flash the taskbar
+  updates. Notifications there appear inside ORCAA and flash the taskbar
   instead of Windows toasts. Download it from orcaa.cloud/downloads.
 - Nothing changes on Windows 10 and 11, macOS or Linux.
 
 ## 1.3.4
 
-- One Orcaa app for everyone. The separate Orcaa Admin app is retired — sign in
-  as you always do and Orcaa opens on the right workspace for your account.
-- Summon Orcaa from anywhere with Ctrl+Shift+O, whichever workspace you land in.
+- One ORCAA app for everyone. The separate ORCAA Admin app is retired — sign in
+  as you always do and ORCAA opens on the right workspace for your account.
+- Summon ORCAA from anywhere with Ctrl+Shift+O, whichever workspace you land in.
 
 ## 1.2.0
 
@@ -52,14 +56,14 @@ warning. Adding the entry is part of the version-bump checklist in the README.
   and a printer test page — set it up in Point of Sale settings.
 - Kiosk mode for counter PCs: launch with --kiosk and the app starts
   fullscreen, ready for the register.
-- A one-time offer to start Orcaa with your computer, so notifications reach
+- A one-time offer to start ORCAA with your computer, so notifications reach
   you all day.
-- A branded Orcaa titlebar: the app's own top bar now doubles as the window
+- A branded ORCAA titlebar: the app's own top bar now doubles as the window
   titlebar on Windows, with the window buttons built in — no more generic
   system frame. On Mac the familiar traffic lights stay.
 - Unread badge on the taskbar (Windows) and dock (Mac): see at a glance that
   something needs you, even after a toast has gone.
-- Summon Orcaa from anywhere with Ctrl+Shift+O (admin app: Ctrl+Shift+A).
+- Summon ORCAA from anywhere with Ctrl+Shift+O (admin app: Ctrl+Shift+A).
 - Tray quick actions: jump straight to Point of Sale or your Dashboard from
   the tray icon's menu.
 - Update prompts now show real release notes instead of a generic line.

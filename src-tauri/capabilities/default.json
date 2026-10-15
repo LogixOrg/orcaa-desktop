@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Default permissions for the Orcaa desktop wrapper. Local pages only (the shell's welcome, boot and update pages) — the hosted PWA is a remote origin and is covered by `remote.json` instead.",
+  "description": "Default permissions for the ORCAA desktop wrapper. Local pages only (the shell's welcome, boot and update pages) — the hosted PWA is a remote origin and is covered by `remote.json` instead.",
   "windows": ["main", "updater", "autostart"],
   "permissions": [
     "core:default",

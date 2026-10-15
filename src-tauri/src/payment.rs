@@ -1,4 +1,4 @@
-//! A payment return can only focus a checkout registered by the current Orcaa
+//! A payment return can only focus a checkout registered by the current ORCAA
 //! window. It carries no authentication and cannot settle a payment.
 use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};

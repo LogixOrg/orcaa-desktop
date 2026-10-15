@@ -1,6 +1,6 @@
 //! A stable identifier for THIS COMPUTER.
 //!
-//! Orcaa can ban a person from the platform, and a ban is only as good as the
+//! ORCAA can ban a person from the platform, and a ban is only as good as the
 //! identifiers it is keyed on. A browser gives up very little: a storage-backed
 //! device id (gone when site data is cleared) and a network address (shared
 //! and rotating). It cannot read a MAC address — no website can. The desktop

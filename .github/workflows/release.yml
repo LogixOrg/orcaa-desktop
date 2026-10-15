@@ -4,7 +4,7 @@ name: Build & Release Desktop
 # - Push tag "v1.0.0"            -> builds and releases the app
 # - Manual dispatch (Actions UI) -> same, from the current ref
 #
-# ONE app ships. It used to be two — a separate "Orcaa Admin" build pointing at
+# ONE app ships. It used to be two — a separate "ORCAA Admin" build pointing at
 # admin.orcaa.cloud — but both compiled from the same Rust crate and the same
 # window: an admin signs in through the ordinary app and auth hands them to the
 # platform console. The second build bought nothing but a second icon, a second
@@ -21,7 +21,7 @@ name: Build & Release Desktop
 # No Mac/Linux hardware required — GitHub's runners do the build, sign and notarize.
 #
 # Plus a WINDOWS 7 legacy lane (`build-win7`, x64 + x86) that ships alongside:
-#   `Orcaa_<v>_x64-win7-setup.exe` / `Orcaa_<v>_x86-win7-setup.exe` (+ .sig),
+#   `ORCAA_<v>_x64-win7-setup.exe` / `ORCAA_<v>_x86-win7-setup.exe` (+ .sig),
 #   stable names `orcaa-desktop-win7.exe` / `orcaa-desktop-win7-x86.exe`, and
 #   its own updater manifest `latest-win7.json`. It is a separate job, not a
 #   matrix entry: tauri-action uploads every file in the bundle dir under its
@@ -601,8 +601,8 @@ jobs:
           fi
           test -f "$SETUP.sig" || { echo "::error::$SETUP has no .sig — is TAURI_SIGNING_PRIVATE_KEY set?"; exit 1; }
 
-          BASE=$(basename "${SETUP%.exe}")            # Orcaa_1.4.0_x64-setup
-          RENAMED="${BASE%-setup}-win7-setup.exe"     # Orcaa_1.4.0_x64-win7-setup.exe
+          BASE=$(basename "${SETUP%.exe}")            # ORCAA_1.4.0_x64-setup
+          RENAMED="${BASE%-setup}-win7-setup.exe"     # ORCAA_1.4.0_x64-win7-setup.exe
           OUT="$RUNNER_TEMP/win7"
           mkdir -p "$OUT"
           cp "$SETUP"     "$OUT/$RENAMED"

@@ -387,7 +387,7 @@ async fn print_jobs(app: AppHandle, jobs: Vec<LabelJob>) -> Result<JobOutcome, S
         bytes.extend(encode_job(job, &config)?);
     }
 
-    tauri::async_runtime::spawn_blocking(move || send_and_watch(&config, &bytes, "Orcaa labels"))
+    tauri::async_runtime::spawn_blocking(move || send_and_watch(&config, &bytes, "ORCAA labels"))
         .await
         .map_err(|e| format!("label print task failed: {e}"))?
 }
@@ -412,7 +412,7 @@ pub async fn shell_label_test_print(app: AppHandle) -> Result<JobOutcome, String
         .saturating_sub(24 + 24 + 8 + 24 + 3 * dots_per_mm)
         .clamp(6 * dots_per_mm, 12 * dots_per_mm);
 
-    // 95 modules × module 2 — centred EAN-13 (Orcaa's in-house 02 prefix).
+    // 95 modules × module 2 — centred EAN-13 (ORCAA's in-house 02 prefix).
     let barcode_width = 95 * 2;
     let x = width.saturating_sub(barcode_width) / 2;
 
@@ -421,7 +421,7 @@ pub async fn shell_label_test_print(app: AppHandle) -> Result<JobOutcome, String
             LabelOp::Text {
                 x: 8,
                 y: 24,
-                value: "Orcaa".into(),
+                value: "ORCAA".into(),
                 font: "3".into(),
                 scale: 1,
             },
@@ -461,14 +461,14 @@ pub async fn shell_label_calibrate(app: AppHandle) -> Result<(), String> {
             &config.address,
             config.baud,
             &bytes,
-            "Orcaa label calibration",
+            "ORCAA label calibration",
         )
     })
     .await
     .map_err(|e| format!("calibration task failed: {e}"))?
 }
 
-/// Clears the label printer's Windows queue: every job Orcaa sent and any job
+/// Clears the label printer's Windows queue: every job ORCAA sent and any job
 /// Windows marked as failed. One failed job blocks every job behind it, so
 /// after fixing the printer this is what lets the next run through.
 #[tauri::command]

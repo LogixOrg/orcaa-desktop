@@ -131,7 +131,7 @@ fn base_domain_of(url: &Url) -> String {
         .unwrap_or_else(|| "orcaa.cloud".to_string())
 }
 
-/// A real Orcaa web address — as opposed to the shell's own scaffolding page.
+/// A real ORCAA web address — as opposed to the shell's own scaffolding page.
 ///
 /// Must stay in agreement with `capabilities/remote.json` — a host that
 /// capability grants IPC to but this function rejects gets bounced to the
@@ -667,7 +667,7 @@ fn open_autostart_prompt(app: &AppHandle) {
         .config()
         .product_name
         .clone()
-        .unwrap_or_else(|| "Orcaa".into());
+        .unwrap_or_else(|| "ORCAA".into());
 
     // Parent to the main window when possible (updater pattern); an
     // unparented offer is still far better than none.
@@ -800,7 +800,7 @@ fn on_download_event(app: &AppHandle, event: DownloadEvent<'_>) -> bool {
     let strings = app
         .try_state::<Strings>()
         .map(|s| (*s).clone())
-        .unwrap_or_else(|| Strings::detect("Orcaa".to_string()));
+        .unwrap_or_else(|| Strings::detect("ORCAA".to_string()));
 
     let Some(path) = path.filter(|_| success) else {
         if !success {
@@ -875,7 +875,7 @@ pub fn run() {
                 .config()
                 .product_name
                 .clone()
-                .unwrap_or_else(|| "Orcaa".into());
+                .unwrap_or_else(|| "ORCAA".into());
             let strings = Strings::detect(product);
 
             let page = ShellPage::from_query(request.uri().query().unwrap_or_default());
@@ -953,7 +953,7 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_opener::init())
         // Opt-in, off until the user ticks the tray item. `--hidden` so a
-        // machine that boots straight into Orcaa lands in the tray rather than
+        // machine that boots straight into ORCAA lands in the tray rather than
         // throwing a window in front of whoever is signing in.
         .plugin(tauri_plugin_autostart::init(
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
@@ -1008,7 +1008,7 @@ pub fn run() {
                 .config()
                 .product_name
                 .clone()
-                .unwrap_or_else(|| "Orcaa".into());
+                .unwrap_or_else(|| "ORCAA".into());
             let version = app.package_info().version.to_string();
             let strings = Strings::detect(product_name.clone());
 
@@ -1171,7 +1171,7 @@ pub fn run() {
             clamp_window_to_work_area(&window);
 
             // Kiosk / station mode: a counter PC that boots straight into a
-            // fullscreen Orcaa (pair with autostart). Fullscreen also retires
+            // fullscreen ORCAA (pair with autostart). Fullscreen also retires
             // the injected titlebar strip, so the page owns every pixel. Exit
             // stays where it always was — the tray's Quit.
             if std::env::args().any(|arg| arg == "--kiosk") {

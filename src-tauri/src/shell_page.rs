@@ -19,7 +19,7 @@ use crate::i18n::Strings;
 
 pub const SHELL_SCHEME: &str = "orcaa-shell";
 
-/// The real Orcaa mark, extracted from `shared/components/layout/logo/LogoSVG`
+/// The real ORCAA mark, extracted from `shared/components/layout/logo/LogoSVG`
 /// so the shell shows the actual brand rather than a stand-in. Inlined at
 /// compile time — the wrapper serves no static files.
 const ORCAA_LOGO_SVG: &str = include_str!("../assets/orcaa-logo.svg");
@@ -382,7 +382,7 @@ pub fn holding_page_html(strings: &Strings, waiting: bool) -> String {
 
     let markup = format!(
         r#"<main>
-  <div class="mark" role="img" aria-label="Orcaa">{logo}</div>
+  <div class="mark" role="img" aria-label="ORCAA">{logo}</div>
   <h1>{title}</h1>
   <p>{body}</p>
   <button class="cta" id="signin" type="button">{cta}</button>
@@ -496,7 +496,7 @@ const LOADING_JS: &str = r#"
 pub fn loading_page_html(strings: &Strings, target: &str) -> String {
     let markup = format!(
         r#"<main>
-  <div class="mark" role="img" aria-label="Orcaa">{logo}</div>
+  <div class="mark" role="img" aria-label="ORCAA">{logo}</div>
   <div id="loading">
     <div class="spinner" role="status" aria-live="polite" aria-label="{loading_label}"></div>
     <h1>{loading_title}</h1>
@@ -629,7 +629,7 @@ pub fn update_page_html(
 
     let markup = format!(
         r#"<div class="titlebar" data-tauri-drag-region>
-  <div class="mark" role="img" aria-label="Orcaa" data-tauri-drag-region>{logo}</div>
+  <div class="mark" role="img" aria-label="ORCAA" data-tauri-drag-region>{logo}</div>
   <button class="close" id="close" type="button" title="{later}" aria-label="{later}">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
   </button>
@@ -699,11 +699,11 @@ const AUTOSTART_JS: &str = r#"
 /// Wears the SAME branded chrome as the update prompt (`body.update`: logo
 /// titlebar, body, footer actions) — this used to be the OS's stock message
 /// box, which asked the right question in the wrong clothes: an unbranded
-/// system dialog floating over an otherwise fully Orcaa surface.
+/// system dialog floating over an otherwise fully ORCAA surface.
 pub fn autostart_prompt_page_html(strings: &Strings) -> String {
     let markup = format!(
         r#"<div class="titlebar" data-tauri-drag-region>
-  <div class="mark" role="img" aria-label="Orcaa" data-tauri-drag-region>{logo}</div>
+  <div class="mark" role="img" aria-label="ORCAA" data-tauri-drag-region>{logo}</div>
   <button class="close" id="close" type="button" title="{not_now}" aria-label="{not_now}">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
   </button>
@@ -872,7 +872,7 @@ mod tests {
     use super::*;
 
     fn strings() -> Strings {
-        Strings::detect("Orcaa".to_string())
+        Strings::detect("ORCAA".to_string())
     }
 
     #[test]
@@ -964,7 +964,7 @@ mod tests {
         );
         assert!(
             html.contains("<svg"),
-            "must carry the Orcaa mark, not a stock icon"
+            "must carry the ORCAA mark, not a stock icon"
         );
     }
 
