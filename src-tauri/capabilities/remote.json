@@ -21,6 +21,7 @@
     "allow-shell-window",
     "allow-shell-badge",
     "allow-shell-payments",
+    "allow-shell-oauth",
     "allow-shell-pos",
     "allow-shell-kitchen",
     "core:window:allow-start-dragging",

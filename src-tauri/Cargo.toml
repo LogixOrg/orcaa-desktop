@@ -1,6 +1,6 @@
 [package]
 name = "orcaa-desktop"
-version = "1.4.8"
+version = "1.4.9"
 description = "ORCAA desktop wrapper (Business + Admin)"
 authors = ["ORCAA"]
 edition = "2021"

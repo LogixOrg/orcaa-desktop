@@ -9,6 +9,10 @@ The release workflow's `manifest` job reads the `## <version>` section verbatim;
 no entry → users see the generic "Improvements and fixes." line and CI emits a
 warning. Adding the entry is part of the version-bump checklist in the README.
 
+## 1.4.9
+
+- Connecting your Google Business Profile now finishes back inside the app: Google opens in your browser, and once you approve, ORCAA returns to the settings page on its own.
+
 ## 1.4.8
 
 - The app now shows the ORCAA name consistently — window title, tray, installer, Start menu and printed label jobs.

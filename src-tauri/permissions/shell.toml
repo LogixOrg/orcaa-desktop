@@ -76,6 +76,18 @@ count is the only input and it draws nothing but the badge.
 commands.allow = ["shell_badge"]
 
 [[permission]]
+identifier = "allow-shell-oauth"
+description = """
+Lets the hosted app register a one-time nonce before a third-party OAuth
+consent (Google Business Profile) runs in the system browser, so the
+`orcaa://oauth-return` deep link the API callback 302s to can bring the user
+back to the right Settings tab. Only an attempt registered by the current
+ORCAA window, on its own origin, can complete; the return carries no
+credentials and the webview never leaves that origin.
+"""
+commands.allow = ["shell_oauth_register"]
+
+[[permission]]
 identifier = "allow-shell-pos"
 description = """
 The POS station: silent ESC/POS receipt printing, cash-drawer kick, printer

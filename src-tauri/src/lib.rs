@@ -8,6 +8,7 @@ mod raster;
 mod shell_page;
 mod signin;
 mod payment;
+mod oauth_return;
 #[cfg(windows)]
 mod spooler;
 mod updater;
@@ -969,6 +970,7 @@ pub fn run() {
     builder
         .invoke_handler(tauri::generate_handler![
             payment::shell_payment_register,
+            oauth_return::shell_oauth_register,
             signin_start,
             shell_reload,
             shell_fullscreen_toggle,
@@ -1043,6 +1045,7 @@ pub fn run() {
             });
             app.manage(PendingSignIn::default());
             app.manage(payment::PendingPayment::default());
+            app.manage(oauth_return::PendingOauthReturn::default());
             app.manage(PendingUpdate::default());
             app.manage(strings.clone());
 
@@ -1183,6 +1186,7 @@ pub fn run() {
             app.deep_link().on_open_url(move |event| {
                 for url in event.urls() {
                     payment::complete(&deep_link_handle, &url);
+                    oauth_return::complete(&deep_link_handle, &url);
                     complete_browser_sign_in(&deep_link_handle, &url);
                 }
             });
@@ -1195,6 +1199,7 @@ pub fn run() {
                 let cold_handle = app.handle().clone();
                 for url in urls {
                     payment::complete(&cold_handle, &url);
+                    oauth_return::complete(&cold_handle, &url);
                     complete_browser_sign_in(&cold_handle, &url);
                 }
             }
