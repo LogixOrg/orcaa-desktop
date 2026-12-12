@@ -21,6 +21,7 @@
     "allow-shell-window",
     "allow-shell-badge",
     "allow-shell-payments",
+    "allow-shell-eta-signing",
     "allow-shell-oauth",
     "allow-shell-pos",
     "allow-shell-kitchen",

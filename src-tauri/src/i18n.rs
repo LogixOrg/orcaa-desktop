@@ -117,6 +117,31 @@ impl Strings {
         }
     }
 
+    #[cfg(all(windows, not(legacy_win7)))]
+    pub fn eta_sign_title(&self) -> String {
+        self.pick("Sign Egyptian tax document", "توقيع مستند ضريبي مصري")
+    }
+
+    #[cfg(all(windows, not(legacy_win7)))]
+    pub fn eta_sign_body(
+        &self,
+        document: &str,
+        issuer: &str,
+        receiver: &str,
+        amount: &str,
+        production: bool,
+    ) -> String {
+        let environment = if production {
+            self.pick("Production", "البيئة الفعلية")
+        } else {
+            self.pick("Preproduction", "بيئة الاختبار")
+        };
+        match self.lang {
+            Lang::En => format!("Authorize your hardware token to sign {document} for {environment}?\n\nIssuer {issuer}\nReceiver {receiver}\nTotal {amount} EGP"),
+            Lang::Ar => format!("هل تسمح لأداة التوقيع بتوقيع المستند {document} لبيئة «{environment}»؟\n\nالمُصدر {issuer}\nالمتلقي {receiver}\nالإجمالي {amount} جنيه مصري"),
+        }
+    }
+
     pub fn signin_welcome_title(&self) -> String {
         match self.lang {
             Lang::En => format!("Welcome to {}", self.product),

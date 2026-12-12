@@ -1,3 +1,4 @@
+mod eta_signing;
 mod i18n;
 mod kitchen;
 mod label;
@@ -969,6 +970,8 @@ pub fn run() {
 
     builder
         .invoke_handler(tauri::generate_handler![
+            eta_signing::shell_eta_signing_supported,
+            eta_signing::shell_eta_sign,
             payment::shell_payment_register,
             oauth_return::shell_oauth_register,
             signin_start,

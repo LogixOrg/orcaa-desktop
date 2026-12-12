@@ -1,6 +1,6 @@
 {
   "name": "orcaa-desktop",
-  "version": "1.4.9",
+  "version": "1.4.10",
   "description": "Tauri 2.x desktop wrapper for the ORCAA PWA",
   "private": true,
   "type": "module",

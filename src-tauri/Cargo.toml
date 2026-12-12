@@ -1,6 +1,6 @@
 [package]
 name = "orcaa-desktop"
-version = "1.4.9"
+version = "1.4.10"
 description = "ORCAA desktop wrapper (Business + Admin)"
 authors = ["ORCAA"]
 edition = "2021"
@@ -33,7 +33,7 @@ tauri-plugin-store = "2"
 # so `on_open_url` fires there, matching macOS behaviour.
 tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde_json = { version = "1", features = ["raw_value"] }
 url = "2"
 tauri-plugin-window-state = "2"
 sys-locale = "0.3"

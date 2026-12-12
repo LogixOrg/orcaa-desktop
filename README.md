@@ -17,6 +17,10 @@ primary quick-jump) now reads the origin currently on screen instead.
 
 The wrapper loads the live hosted PWA — no SPA bundling. App updates ship via the web deploy; only new native features require a desktop rebuild.
 
+### Egyptian Tax Authority token signing
+
+Windows 10 and 11 builds can sign a factory's Egyptian invoice, credit note or debit note from the Company Sales workspace over HTTPS. The owner reviews the document and confirms in a native dialog. The matching certificate must appear in the current user's Personal store with a removable hardware CSP or Microsoft Smart Card Key Storage Provider. Install the certificate provider's Windows driver and register the public certificate for the tenant and ETA environment in the backend. The token handles PIN entry. ORCAA sends the signed document for verification and submission through its existing ETA connection. Verify the real device and the authority's final preproduction status before enabling production use.
+
 **Platform status:**
 
 | Platform                      | Status                                                                                        | Installer formats                               |

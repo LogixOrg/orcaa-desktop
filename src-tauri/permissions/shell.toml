@@ -76,6 +76,11 @@ count is the only input and it draws nothing but the badge.
 commands.allow = ["shell_badge"]
 
 [[permission]]
+identifier = "allow-shell-eta-signing"
+description = "Allow owner-confirmed Egyptian tax documents to be signed using the registered Windows hardware certificate."
+commands.allow = ["shell_eta_signing_supported", "shell_eta_sign"]
+
+[[permission]]
 identifier = "allow-shell-oauth"
 description = """
 Lets the hosted app register a one-time nonce before a third-party OAuth
