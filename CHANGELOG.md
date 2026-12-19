@@ -9,6 +9,10 @@ The release workflow's `manifest` job reads the `## <version>` section verbatim;
 no entry → users see the generic "Improvements and fixes." line and CI emits a
 warning. Adding the entry is part of the version-bump checklist in the README.
 
+## 1.4.11
+
+- Desktop menus, sign-in and update prompts now follow German, Spanish, French, Brazilian Portuguese and Shona system settings.
+
 ## 1.4.10
 
 - Eligible Egyptian factories can review and sign tax documents with their registered Windows token from Company Sales.
