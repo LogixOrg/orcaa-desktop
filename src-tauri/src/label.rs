@@ -355,14 +355,28 @@ const WATCH_TIMEOUT: Duration = Duration::from_secs(8);
 /// know whether it really printed. Without the watch a printer that is off,
 /// unplugged, out of labels or on the wrong USB port reported "sent" while the
 /// queue said "Printing — Error" (2026-10-13, a shop's barcode printer).
-fn send_and_watch(config: &LabelPrinterConfig, bytes: &[u8], document: &str) -> Result<JobOutcome, String> {
+fn send_and_watch(
+    config: &LabelPrinterConfig,
+    bytes: &[u8],
+    document: &str,
+) -> Result<JobOutcome, String> {
     #[cfg(windows)]
     if config.interface == "printer" {
         let job = crate::spooler::send_raw_job(&config.address, bytes, document)?;
-        return Ok(crate::spooler::watch_job(&config.address, job, WATCH_TIMEOUT));
+        return Ok(crate::spooler::watch_job(
+            &config.address,
+            job,
+            WATCH_TIMEOUT,
+        ));
     }
 
-    send_bytes(&config.interface, &config.address, config.baud, bytes, document)?;
+    send_bytes(
+        &config.interface,
+        &config.address,
+        config.baud,
+        bytes,
+        document,
+    )?;
     Ok(JobOutcome::sent())
 }
 
@@ -480,9 +494,11 @@ pub async fn shell_label_clear_queue(app: AppHandle) -> Result<ClearOutcome, Str
 
     #[cfg(windows)]
     {
-        tauri::async_runtime::spawn_blocking(move || crate::spooler::clear_stuck_jobs(&config.address))
-            .await
-            .map_err(|e| format!("clear queue task failed: {e}"))?
+        tauri::async_runtime::spawn_blocking(move || {
+            crate::spooler::clear_stuck_jobs(&config.address)
+        })
+        .await
+        .map_err(|e| format!("clear queue task failed: {e}"))?
     }
     #[cfg(not(windows))]
     {

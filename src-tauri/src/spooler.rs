@@ -372,10 +372,18 @@ pub fn watch_job(printer: &str, job_id: u32, timeout: Duration) -> JobOutcome {
                         break JobOutcome::printed();
                     }
                     if status & (JOB_STATUS_DELETED | JOB_STATUS_DELETING) != 0 {
-                        break JobOutcome { status: "cancelled", reason: None, jobs_ahead: 0 };
+                        break JobOutcome {
+                            status: "cancelled",
+                            reason: None,
+                            jobs_ahead: 0,
+                        };
                     }
                     if let Some(reason) = job_problem(status) {
-                        break JobOutcome { status: "error", reason: Some(reason), jobs_ahead: 0 };
+                        break JobOutcome {
+                            status: "error",
+                            reason: Some(reason),
+                            jobs_ahead: 0,
+                        };
                     }
                     if Instant::now() >= deadline {
                         // Still waiting: say why when the printer itself is
@@ -411,9 +419,20 @@ pub fn clear_stuck_jobs(printer: &str) -> Result<ClearOutcome, String> {
 
         let mut needed: u32 = 0;
         let mut returned: u32 = 0;
-        let _ = EnumJobsW(handle, 0, MAX_JOBS_SCANNED, 1, None, &mut needed, &mut returned);
+        let _ = EnumJobsW(
+            handle,
+            0,
+            MAX_JOBS_SCANNED,
+            1,
+            None,
+            &mut needed,
+            &mut returned,
+        );
 
-        let mut outcome = ClearOutcome { cleared: 0, refused: 0 };
+        let mut outcome = ClearOutcome {
+            cleared: 0,
+            refused: 0,
+        };
         if needed > 0 {
             let mut buffer = vec![0u8; needed as usize];
             if let Err(e) = EnumJobsW(
@@ -562,11 +581,20 @@ mod tests {
 
     #[test]
     fn a_printer_set_to_work_offline_holds_jobs_without_any_job_error() {
-        assert_eq!(printer_problem(0, PRINTER_ATTRIBUTE_WORK_OFFLINE), Some("offline"));
+        assert_eq!(
+            printer_problem(0, PRINTER_ATTRIBUTE_WORK_OFFLINE),
+            Some("offline")
+        );
         assert_eq!(printer_problem(PRINTER_STATUS_OFFLINE, 0), Some("offline"));
-        assert_eq!(printer_problem(PRINTER_STATUS_PAPER_OUT, 0), Some("paper_out"));
+        assert_eq!(
+            printer_problem(PRINTER_STATUS_PAPER_OUT, 0),
+            Some("paper_out")
+        );
         assert_eq!(printer_problem(PRINTER_STATUS_PAUSED, 0), Some("paused"));
-        assert_eq!(printer_problem(PRINTER_STATUS_DOOR_OPEN, 0), Some("attention"));
+        assert_eq!(
+            printer_problem(PRINTER_STATUS_DOOR_OPEN, 0),
+            Some("attention")
+        );
         assert_eq!(printer_problem(0, 0), None);
     }
 }

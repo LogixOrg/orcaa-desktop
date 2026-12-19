@@ -1083,7 +1083,10 @@ mod tests {
         // An unsubstituted `__MACHINE__` would be a ReferenceError on the very
         // first line of every page — the app would not start.
         assert!(!js.contains("__MACHINE__"));
-        assert!(js.contains(r#"machine: """#), "no machine id reads as empty");
+        assert!(
+            js.contains(r#"machine: """#),
+            "no machine id reads as empty"
+        );
         assert!(js.contains(r#"webview: "109.0.1518.140""#));
         assert!(
             js.contains(if cfg!(legacy_win7) {

@@ -4,12 +4,12 @@ mod kitchen;
 mod label;
 mod machine;
 mod notify;
+mod oauth_return;
+mod payment;
 mod print;
 mod raster;
 mod shell_page;
 mod signin;
-mod payment;
-mod oauth_return;
 #[cfg(windows)]
 mod spooler;
 mod updater;

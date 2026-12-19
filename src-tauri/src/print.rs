@@ -318,11 +318,19 @@ pub struct JobOutcome {
 
 impl JobOutcome {
     pub fn sent() -> Self {
-        Self { status: "sent", reason: None, jobs_ahead: 0 }
+        Self {
+            status: "sent",
+            reason: None,
+            jobs_ahead: 0,
+        }
     }
 
     pub fn printed() -> Self {
-        Self { status: "printed", reason: None, jobs_ahead: 0 }
+        Self {
+            status: "printed",
+            reason: None,
+            jobs_ahead: 0,
+        }
     }
 }
 

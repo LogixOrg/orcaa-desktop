@@ -27,7 +27,10 @@ struct Attempt {
 }
 
 fn now_ms() -> u64 {
-    SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis() as u64
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_millis() as u64
 }
 
 /// Integrations the shell knows how to land. Each maps to the settings tab the
@@ -125,16 +128,26 @@ pub fn shell_oauth_register(
 }
 
 pub fn complete(app: &AppHandle, url: &Url) {
-    let Some(window) = app.get_webview_window("main") else { return; };
-    let Ok(current) = window.url() else { return; };
+    let Some(window) = app.get_webview_window("main") else {
+        return;
+    };
+    let Ok(current) = window.url() else {
+        return;
+    };
     let state = app.state::<PendingOauthReturn>();
-    let Ok(mut pending) = state.0.lock() else { return; };
+    let Ok(mut pending) = state.0.lock() else {
+        return;
+    };
     let origin = current.origin().ascii_serialization();
-    let Some(attempt) = pending.as_ref() else { return; };
+    let Some(attempt) = pending.as_ref() else {
+        return;
+    };
     if !attempt.matches(url, &origin, now_ms()) {
         return;
     }
-    let Some(target) = landing_url(&origin, &attempt.kind, url) else { return; };
+    let Some(target) = landing_url(&origin, &attempt.kind, url) else {
+        return;
+    };
     *pending = None;
     let _ = window.show();
     let _ = window.unminimize();
@@ -193,7 +206,10 @@ mod tests {
         )
         .unwrap();
         let target = landing_url("https://salon.orcaa.cloud", "google-business", &url).unwrap();
-        assert_eq!(target.origin().ascii_serialization(), "https://salon.orcaa.cloud");
+        assert_eq!(
+            target.origin().ascii_serialization(),
+            "https://salon.orcaa.cloud"
+        );
         assert_eq!(target.path(), "/settings");
         let q = target.query().unwrap();
         assert!(q.contains("tab=google-business"));
@@ -204,7 +220,8 @@ mod tests {
 
     #[test]
     fn an_unknown_status_lands_as_an_error_and_unknown_kinds_do_not_land() {
-        let url = Url::parse("orcaa://oauth-return?kind=google-business&nonce=x&status=whatever").unwrap();
+        let url = Url::parse("orcaa://oauth-return?kind=google-business&nonce=x&status=whatever")
+            .unwrap();
         let target = landing_url("https://salon.orcaa.cloud", "google-business", &url).unwrap();
         assert!(target.query().unwrap().contains("google_business=error"));
         assert!(landing_url("https://salon.orcaa.cloud", "calendar", &url).is_none());
