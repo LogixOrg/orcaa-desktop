@@ -254,30 +254,39 @@ body.update footer button.primary, body.update footer button.ghost {
   padding: .6rem 1.15rem; font-size: .92rem; border-radius: 10px;
 }
 
-/* A local, dependency-free version of the workspace's folded ring. */
+/* One local projection for sign-in, connection recovery and update prompts. */
 body.centered {
-  background: radial-gradient(ellipse at 50% 18%, var(--border), transparent 57%), var(--ground);
+  background: radial-gradient(ellipse at 26% 40%,var(--border),transparent 54%),var(--ground);
+  gap:clamp(2rem,6vw,7rem);
+}
+.workspace-network {
+  color:var(--brand); width:clamp(16rem,34vw,33rem);
+  pointer-events:none; flex:none;
 }
 body.centered main {
-  position: relative; isolation: isolate;
-  box-shadow: 0 2rem 5rem var(--hairline);
-  background: linear-gradient(155deg, var(--border), transparent 48%), var(--card);
+  position:relative;
+  box-shadow:0 2rem 5rem var(--hairline);
+  background:linear-gradient(155deg,var(--border),transparent 48%),var(--card);
 }
-body.centered main::before, body.centered main::after {
-  content: ""; position: absolute; z-index: -1; pointer-events: none;
-  inset-inline: 0; margin-inline: auto; top: .8rem; width: 15rem; height: 6rem;
-  border: 1px solid var(--border); border-radius: 50%;
-  box-shadow: 0 0 0 .35rem var(--card), 0 0 0 .4rem var(--border),
-    0 0 0 .75rem var(--card), 0 0 0 .8rem var(--border);
-  transform: rotate(-12deg); opacity: .55;
+body.centered .mark { margin-block-end:2rem; }
+.titlebar { background:linear-gradient(110deg,var(--border),transparent 72%); }
+body.update { position:relative; }
+body.update .workspace-network {
+  position:absolute; width:12rem; top:2rem; inset-inline-end:-2rem; opacity:.11;
 }
-body.centered main::after { transform: rotate(12deg); opacity: .4; }
-body.centered .mark { margin-block-end: 3rem; }
-.titlebar { background: linear-gradient(110deg, var(--border), transparent 72%); }
-.cta:active, button.primary:active { transform: translateY(1px); }
-@media (prefers-reduced-motion: no-preference) {
-  body.centered main::before, body.centered main::after { animation: orbit-in 480ms ease-out; }
-  @keyframes orbit-in { from { opacity: 0; transform: rotate(0deg) scale(.8); } }
+body.update .versions { background:var(--ground); border-radius:12px; padding:.7rem; }
+.cta:active, button.primary:active { transform:translateY(1px); }
+@media (max-width:760px) {
+  body.centered { flex-direction:column; gap:1.5rem; padding:1.25rem; }
+  body.centered .workspace-network { width:10rem; }
+  body.centered main { padding:2rem 1.5rem; }
+}
+@media (max-height:580px) and (max-width:760px) {
+  body.centered .workspace-network { display:none; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  body.centered .workspace-network { animation:orbit-in 650ms ease-out; }
+  @keyframes orbit-in { from { opacity:.25; transform:perspective(40rem) rotateY(30deg) rotate(-12deg); } }
 }
 @media (prefers-reduced-motion: reduce) {
   .cta, button, .bar > i { transition: none; }
@@ -319,6 +328,7 @@ fn document(strings: &Strings, title: &str, body_class: &str, body: &str, script
 <title>{title}</title>
 <style>{css}</style>
 <body class="{body_class}">
+{network}
 {body}
 </body>
 <script>{no_menu}{script}</script>
@@ -327,6 +337,7 @@ fn document(strings: &Strings, title: &str, body_class: &str, body: &str, script
         dir = if strings.is_rtl() { "rtl" } else { "ltr" },
         title = escape_html(title),
         css = SHELL_CSS,
+        network = include_str!("../assets/workspace.svg"),
         body_class = body_class,
         body = body,
         no_menu = no_context_menu_js(),
@@ -991,6 +1002,18 @@ mod tests {
             html.contains("<svg"),
             "must carry the ORCAA mark, not a stock icon"
         );
+    }
+
+    #[test]
+    fn projected_graphic_is_local_and_does_not_delay_retry_or_update_controls() {
+        for html in [
+            loading_page_html(&strings(), "https://orcaa.cloud/"),
+            autostart_prompt_page_html(&strings()),
+        ] {
+            assert!(html.contains("<svg class=\"workspace-network\" aria-hidden=\"true\""));
+            assert!(html.contains("prefers-reduced-motion:no-preference"));
+            assert!(!html.contains("<script src="));
+        }
     }
 
     #[test]

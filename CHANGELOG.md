@@ -9,6 +9,12 @@ The release workflow's `manifest` job reads the `## <version>` section verbatim;
 no entry → users see the generic "Improvements and fixes." line and CI emits a
 warning. Adding the entry is part of the version-bump checklist in the README.
 
+## 1.6.0
+
+- Switch between permitted pages, pin a frequent task and return to recent work from Workspace.
+- See identifying details alongside search matches and retry an interrupted search.
+- Sign-in, connection recovery and updates show the same network design even before the app connects.
+
 ## 1.5.0
 
 - Open Team inbox from the system tray in workspaces where you have access.
