@@ -366,7 +366,16 @@ fn showing_admin_console(app: &AppHandle) -> bool {
 
 /// Tray handle for the primary quick-jump, managed so its label can follow the
 /// origin the webview lands on.
-struct PrimaryNavMenuItem(MenuItem<tauri::Wry>);
+struct PrimaryNavMenuItem(MenuItem<tauri::Wry>, MenuItem<tauri::Wry>);
+
+fn can_open_team_inbox(url: &Url) -> bool {
+    is_orcaa_host(url)
+        && !is_sign_in_route(url)
+        && !is_admin_console(url)
+        && url
+            .host_str()
+            .is_some_and(|host| host.split('.').count() >= 3)
+}
 
 /// Keeps the tray's primary jump honest: "POS" on a tenant, "Today" on the
 /// platform console. A menu entry promising POS that lands on `admin/pos` (a
@@ -378,6 +387,11 @@ fn sync_primary_nav_item(app: &AppHandle, strings: &Strings) {
         return;
     };
 
+    let tenant_open = app
+        .get_webview_window(MAIN_WINDOW)
+        .and_then(|window| window.url().ok())
+        .is_some_and(|url| can_open_team_inbox(&url));
+    let _ = item.1.set_enabled(tenant_open);
     let label = if showing_admin_console(app) {
         strings.tray_today()
     } else {
@@ -1249,6 +1263,13 @@ pub fn run() {
             // `sync_primary_nav_item` keeps the label truthful on navigation.
             let quick_primary =
                 MenuItem::with_id(app, "nav_primary", strings.tray_pos(), true, None::<&str>)?;
+            let work_inbox = MenuItem::with_id(
+                app,
+                "nav_work",
+                strings.tray_work_inbox(),
+                false,
+                None::<&str>,
+            )?;
             let quick_dashboard = MenuItem::with_id(
                 app,
                 "nav_dashboard",
@@ -1283,6 +1304,7 @@ pub fn run() {
                     &PredefinedMenuItem::separator(app)?,
                     &quick_primary,
                     &quick_dashboard,
+                    &work_inbox,
                     &PredefinedMenuItem::separator(app)?,
                     &autostart_item,
                     &update_item,
@@ -1300,7 +1322,10 @@ pub fn run() {
             // can relabel the jump as the webview moves between the tenant app
             // and the platform console. Synced once here because the first page
             // load happens before this menu exists.
-            app.manage(PrimaryNavMenuItem(quick_primary.clone()));
+            app.manage(PrimaryNavMenuItem(
+                quick_primary.clone(),
+                work_inbox.clone(),
+            ));
             sync_primary_nav_item(app.handle(), &strings);
 
             let menu_strings = strings.clone();
@@ -1321,6 +1346,16 @@ pub fn run() {
                             "/pos"
                         };
                         open_app_path(app, path)
+                    }
+                    "nav_work" => {
+                        // Preserve unsaved forms, open inside the current branch and recheck grants in React.
+                        show_main_window(app);
+                        if let Some(window) = app.get_webview_window(MAIN_WINDOW) {
+                            if window.url().is_ok_and(|url| can_open_team_inbox(&url)) {
+                                let _ = window
+                                    .eval("window.dispatchEvent(new Event('orcaa:work-inbox'))");
+                            }
+                        }
                     }
                     "nav_dashboard" => open_app_path(app, "/dashboard"),
                     "autostart" => {
@@ -1534,6 +1569,21 @@ mod tests {
         let (_, y, _, _) = clamped_rect((0, 0, 1200, 800), area);
 
         assert_eq!(y, 40);
+    }
+
+    #[test]
+    fn team_inbox_is_a_tenant_action() {
+        for raw in [
+            "https://admin.orcaa.cloud/",
+            "https://auth.orcaa.cloud/login",
+            "https://orcaa.cloud/",
+            "https://other.invalid/",
+        ] {
+            assert!(!can_open_team_inbox(&Url::parse(raw).unwrap()));
+        }
+        assert!(can_open_team_inbox(
+            &Url::parse("https://shop.orcaa.cloud/pos").unwrap()
+        ));
     }
 
     #[test]

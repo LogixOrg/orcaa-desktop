@@ -254,9 +254,34 @@ body.update footer button.primary, body.update footer button.ghost {
   padding: .6rem 1.15rem; font-size: .92rem; border-radius: 10px;
 }
 
+/* A local, dependency-free version of the workspace's folded ring. */
+body.centered {
+  background: radial-gradient(ellipse at 50% 18%, var(--border), transparent 57%), var(--ground);
+}
+body.centered main {
+  position: relative; isolation: isolate;
+  box-shadow: 0 2rem 5rem var(--hairline);
+  background: linear-gradient(155deg, var(--border), transparent 48%), var(--card);
+}
+body.centered main::before, body.centered main::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  inset-inline: 0; margin-inline: auto; top: .8rem; width: 15rem; height: 6rem;
+  border: 1px solid var(--border); border-radius: 50%;
+  box-shadow: 0 0 0 .35rem var(--card), 0 0 0 .4rem var(--border),
+    0 0 0 .75rem var(--card), 0 0 0 .8rem var(--border);
+  transform: rotate(-12deg); opacity: .55;
+}
+body.centered main::after { transform: rotate(12deg); opacity: .4; }
+body.centered .mark { margin-block-end: 3rem; }
+.titlebar { background: linear-gradient(110deg, var(--border), transparent 72%); }
+.cta:active, button.primary:active { transform: translateY(1px); }
+@media (prefers-reduced-motion: no-preference) {
+  body.centered main::before, body.centered main::after { animation: orbit-in 480ms ease-out; }
+  @keyframes orbit-in { from { opacity: 0; transform: rotate(0deg) scale(.8); } }
+}
 @media (prefers-reduced-motion: reduce) {
   .cta, button, .bar > i { transition: none; }
-  .spinner { animation-duration: 2.4s; }
+  .spinner { animation: none; border-color: var(--brand); }
 }
 "#;
 

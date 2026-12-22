@@ -114,6 +114,19 @@ impl Strings {
         .to_owned()
     }
 
+    pub fn tray_work_inbox(&self) -> String {
+        match self.lang {
+            Lang::En => "Team inbox",
+            Lang::Ar => "صندوق الفريق",
+            Lang::De => "Team-Postfach",
+            Lang::Es => "Bandeja del equipo",
+            Lang::Fr => "Boîte de l’équipe",
+            Lang::PtBr => "Caixa da equipe",
+            Lang::Sn => "Bhokisi rechikwata",
+        }
+        .to_owned()
+    }
+
     pub fn tray_dashboard(&self) -> String {
         match self.lang {
             Lang::En => "Dashboard",
