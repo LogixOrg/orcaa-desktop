@@ -9,6 +9,10 @@ The release workflow's `manifest` job reads the `## <version>` section verbatim;
 no entry → users see the generic "Improvements and fixes." line and CI emits a
 warning. Adding the entry is part of the version-bump checklist in the README.
 
+## 1.7.0
+
+- The start, sign-in and connection screens wear ORCAA's new navy glass design, matching the refreshed app in light and dark.
+
 ## 1.6.0
 
 - Switch between permitted pages, pin a frequent task and return to recent work from Workspace.

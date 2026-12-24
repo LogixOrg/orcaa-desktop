@@ -127,7 +127,7 @@ const SHELL_CSS: &str = r#"
   color-scheme: light dark;
   --brand: #0891b2;
   --on-brand: #ffffff;
-  --ground: #f8fafc;
+  --ground: #f4f7fb;
   --card: #ffffff;
   --text: #1e293b;
   --text-soft: #64748b;
@@ -139,9 +139,9 @@ const SHELL_CSS: &str = r#"
 @media (prefers-color-scheme: dark) {
   :root {
     --brand: #00e0ff;
-    --on-brand: #0a0a19;
-    --ground: #0a0a19;
-    --card: #140f2d;
+    --on-brand: #0c1222;
+    --ground: #0c1222;
+    --card: #131d30;
     --text: rgba(255, 255, 255, 0.87);
     --text-soft: rgba(255, 255, 255, 0.6);
     --border: rgba(0, 224, 255, 0.2);
